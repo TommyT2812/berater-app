@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#021128">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Berater">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Berater-App</title>
+<style>
+:root{--navy:#021128;--navy2:#0b2350;--gold:#C8A54D;--gold2:#B59345;--sand:#F3E3B5;--bg:#f6f3ea;--ink:#1b2333;--mute:#5b6475;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.55 "Segoe UI",-apple-system,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+button,input{font:inherit}
+.hide{display:none!important}
+/* Login */
+#login{min-height:100%;background:radial-gradient(ellipse at 50% 20%,#0b2350,#021128 65%);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + var(--top)) 24px calc(24px + var(--bot))}
+#login .logo{width:84px;height:84px;border-radius:22px;margin:0 auto 18px;display:block;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#login h1{font-family:Georgia,serif;font-weight:400;color:var(--sand);text-align:center;margin:0 0 4px;font-size:30px}
+#login p.u{text-align:center;color:#c7d0df;margin:0 0 26px}
+#login form{max-width:380px;width:100%;margin:0 auto}
+#login label{display:block;font-size:14px;color:#c7d0df;margin:14px 0 6px}
+#login input[type=email],#login input[type=password]{width:100%;font-size:16px;padding:14px;border-radius:12px;border:1px solid #2a4170;background:#0b1d40;color:#fff}
+#login input:focus{outline:2px solid var(--gold);border-color:transparent}
+.bleib{display:flex;gap:10px;align-items:center;margin:16px 0 0;color:#dbe3f0;font-size:15px}
+.bleib input{width:22px;height:22px;accent-color:var(--gold)}
+.btn{display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:700;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.6}
+#fehler{color:#ffb4b4;min-height:24px;margin-top:12px;text-align:center}
+#login small{display:block;text-align:center;color:#8796b0;margin-top:22px;font-size:13px}
+/* App */
+#app{min-height:100%;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(10px + var(--top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h2{flex:1;margin:0;font-family:Georgia,serif;font-weight:400;color:var(--sand);font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border:0;border-radius:12px;background:var(--navy2);color:var(--sand);font-size:20px;cursor:pointer;flex:none}
+#suche{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #e3dcc8;font-size:16px;background:#fff;margin:12px 0 4px}
+main{flex:1;padding:6px 14px calc(90px + var(--bot));max-width:820px;width:100%;margin:0 auto}
+.liste a{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--ink);box-shadow:0 2px 8px rgba(2,17,40,.06);border-left:5px solid var(--gold2)}
+.liste a span{flex:1;font-weight:600}
+.liste a em{font-style:normal;color:var(--mute);font-size:13px;display:block;font-weight:400}
+.liste a:after{content:"›";color:var(--gold2);font-size:26px}
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.kacheln a{background:var(--navy);color:var(--sand);border-radius:18px;padding:18px 16px;min-height:120px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 18px rgba(2,17,40,.18)}
+.kacheln a b{font-family:Georgia,serif;font-weight:400;font-size:19px;line-height:1.2;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.kacheln a i{font-style:normal;font-size:30px}
+.kacheln a small{color:#c7d0df}
+.gruss{font-family:Georgia,serif;font-size:24px;color:var(--navy);margin:16px 0 0}
+.inhalt h2{font-family:Georgia,serif;font-weight:400;color:var(--navy);font-size:22px;border-bottom:2px solid var(--gold2);padding-bottom:4px;margin:22px 0 10px}
+.inhalt h3{color:#8a6c2c;font-size:17px;margin:18px 0 6px}
+.inhalt h4{font-size:16px;margin:14px 0 4px}
+.inhalt p,.inhalt li{font-size:16px}
+.inhalt ul,.inhalt ol{padding-left:22px}
+.tw{overflow-x:auto;margin:10px 0 16px;border-radius:12px;box-shadow:0 2px 8px rgba(2,17,40,.06)}
+table{border-collapse:collapse;background:#fff;width:100%;font-size:14px}
+th{background:var(--navy);color:var(--sand);text-align:left;padding:8px 10px;font-weight:600;white-space:nowrap}
+td{border-bottom:1px solid #eee4cc;padding:8px 10px;vertical-align:top;min-width:120px}
+tr:nth-child(odd) td{background:#fffdf8}
+.hinweis{background:#fff;border-left:5px solid var(--gold2);border-radius:10px;padding:10px 14px;margin:10px 0;color:#4a5568}
+.ref{color:#8a6c2c}
+code{background:#efe8d6;padding:1px 5px;border-radius:4px;font-size:14px;overflow-wrap:anywhere}
+.karte{background:#fff;border:1px solid #e3dcc8;border-left:5px solid var(--gold2);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.karte .nr{display:inline-block;min-width:24px;height:24px;border-radius:50%;background:var(--navy);color:var(--sand);font-size:13px;text-align:center;line-height:24px;margin-right:6px;font-weight:600}
+.karte .wie{color:#6b5320;font-size:15px;margin-top:4px}
+.teilen{margin-top:10px;border:0;border-radius:10px;background:#25D366;color:#fff;font-weight:600;padding:9px 14px;cursor:pointer;min-height:40px}
+mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #e3dcc8;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + var(--bot))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:11.5px;padding:4px 0;min-height:48px;justify-content:center}
+nav a i{font-style:normal;font-size:21px;line-height:1}
+nav a.an{color:var(--navy);font-weight:700}
+.leer{color:var(--mute);text-align:center;margin-top:40px}
+.fuss{color:var(--mute);font-size:13px;text-align:center;margin:30px 0 0}
+@media(min-width:700px){.kacheln{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+
+<section id="login">
+ <img class="logo" src="icon-192.png" alt="">
+ <h1>Berater-App</h1>
+ <p class="u">Leitfäden, Tipps und Zahlen – immer dabei.</p>
+ <form id="lf" autocomplete="on">
+  <label for="mail">E-Mail</label>
+  <input id="mail" type="email" autocomplete="username" required inputmode="email">
+  <label for="pw">Passwort</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <label class="bleib"><input id="bleib" type="checkbox" checked> Auf diesem Handy angemeldet bleiben</label>
+  <button class="btn" id="lb" type="submit">Anmelden</button>
+  <div id="fehler" role="alert"></div>
+ </form>
+ <small>Nur für berechtigte Personen. Inhalte sind verschlüsselt.</small>
+</section>
+
+<section id="app" class="hide">
+ <header><button class="ib hide" id="zurueck" aria-label="Zurück">‹</button><h2 id="titel">Berater-App</h2><button class="ib" id="aus" aria-label="Abmelden" title="Abmelden">⎋</button></header>
+ <main id="main"></main>
+ <nav id="nav"></nav>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s), enc=new TextEncoder(), dec=new TextDecoder();
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), bu=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D=null;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+
+async function hole(url){const r=await fetch(url,{cache:"no-cache"});if(!r.ok)throw new Error("Laden fehlgeschlagen");return r.json()}
+async function hex(s){return [...new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function oeffne(rohKey){
+ const inh=await hole("inhalt.json");
+ const k=await crypto.subtle.importKey("raw",rohKey,"AES-GCM",false,["decrypt"]);
+ return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(inh.iv)},k,ub(inh.d))));
+}
+async function anmelden(mail,pw){
+ const z=await hole("zugaenge.json"), e=z.z[await hex("berater-app:"+mail.trim().toLowerCase())];
+ if(!e)throw new Error("E-Mail oder Passwort stimmt nicht.");
+ const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+ const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(e.s),iterations:z.runden,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+ try{return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(e.iv)},kek,ub(e.k)))}catch(x){throw new Error("E-Mail oder Passwort stimmt nicht.")}
+}
+function start(daten){D=daten;$("#login").classList.add("hide");$("#app").classList.remove("hide");baueNav();route()}
+
+$("#lf").addEventListener("submit",async ev=>{
+ ev.preventDefault();const b=$("#lb");b.disabled=true;b.textContent="Prüfe …";$("#fehler").textContent="";
+ try{const k=await anmelden($("#mail").value,$("#pw").value);const d=await oeffne(k);
+  if($("#bleib").checked)LS.set("ba-k",bu(k));else sessionStorage.setItem("ba-k",bu(k));
+  $("#pw").value="";start(d)}
+ catch(x){$("#fehler").textContent=navigator.onLine?x.message:"Für die erste Anmeldung brauchst du Internet."}
+ b.disabled=false;b.textContent="Anmelden";
+});
+$("#aus").onclick=()=>{LS.del("ba-k");try{sessionStorage.removeItem("ba-k")}catch(e){}D=null;location.hash="";$("#app").classList.add("hide");$("#login").classList.remove("hide")};
+$("#zurueck").onclick=()=>history.back();
+
+function baueNav(){
+ $("#nav").innerHTML=`<a href="#" data-b=""><i>🏠</i>Start</a>`+D.bereiche.map(b=>`<a href="#${b.id}" data-b="${b.id}"><i>${b.i}</i>${esc(b.kurz)}</a>`).join("");
+}
+function setNav(id){document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("an",a.dataset.b===id))}
+function kopf(t,zur){$("#titel").textContent=t;$("#zurueck").classList.toggle("hide",!zur);scrollTo(0,0)}
+function suchfeld(w){return `<input id="suche" type="search" placeholder="Suchen, z. B. Einwand teuer, Kindergeld …" value="${esc(w||"")}" aria-label="Suchen">`}
+function bindSuche(){const s=$("#suche");s.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="suche-"+encodeURIComponent(s.value.trim())}})}
+
+function route(){
+ if(!D)return;const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith("suche-"))return suche(h.slice(6));
+ const [bid,si]=h.split("-");const b=D.bereiche.find(x=>x.id===bid);
+ if(!b){kopf("Berater-App",false);setNav("");
+  $("#main").innerHTML=`<p class="gruss">Hallo 👋 Was brauchst du gerade?</p>${suchfeld()}<div class="kacheln">`+D.bereiche.map(b=>`<a href="#${b.id}"><i>${b.i}</i><b>${esc(b.t)}</b><small>${b.seiten.length} Seiten</small></a>`).join("")+`</div><p class="fuss">Stand der Inhalte: ${esc(D.stand)} · funktioniert auch offline</p>`;
+  return bindSuche()}
+ setNav(b.id);
+ if(si===undefined){kopf(b.t,true);$("#main").innerHTML=`<div class="liste">`+b.seiten.map((s,i)=>`<a href="#${b.id}-${i}"><span>${esc(s.t)}</span></a>`).join("")+`</div>`;return}
+ const s=b.seiten[+si];if(!s)return;kopf(s.t,true);
+ $("#main").innerHTML=`<div class="inhalt">${s.h}</div>`;
+ if(s.teilen)document.querySelectorAll(".inhalt .karte").forEach(k=>{const t=k.innerText.replace(/\n{2,}/g,"\n").trim();
+  const btn=document.createElement("button");btn.className="teilen";btn.textContent="Per WhatsApp schicken";
+  btn.onclick=()=>{location.href="https://wa.me/?text="+encodeURIComponent(t+"\n\nDein Tommy – Förderberatung")};k.appendChild(btn)});
+}
+function suche(w){
+ kopf("Suche",true);setNav("");const q=w.toLowerCase().split(/\s+/).filter(Boolean),tr=[];
+ D.bereiche.forEach(b=>b.seiten.forEach((s,i)=>{const d=document.createElement("div");d.innerHTML=s.h;const txt=d.textContent,low=txt.toLowerCase();
+  const re=x=>new RegExp('(^|[^a-z0-9äöüß])'+x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(q.length&&q.every(x=>re(x).test(low)||re(x).test(s.t.toLowerCase()))){const m=low.search(re(q[0])),p=Math.max(0,m-50);tr.push({b,i,s,aus:txt.slice(p,p+140)})}}));
+ $("#main").innerHTML=suchfeld(w)+(tr.length?`<div class="liste">`+tr.map(r=>`<a href="#${r.b.id}-${r.i}"><span>${esc(r.s.t)}<em>${r.b.i} ${esc(r.b.t)} · …${esc(r.aus)}…</em></span></a>`).join("")+`</div>`:`<p class="leer">Nichts gefunden.</p>`);
+ bindSuche();
+}
+addEventListener("hashchange",route);
+
+(async()=>{
+ const k=LS.get("ba-k")||(()=>{try{return sessionStorage.getItem("ba-k")}catch(e){return null}})();
+ if(k){try{start(await oeffne(ub(k)))}catch(x){LS.del("ba-k")}}
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body></html>
