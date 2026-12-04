@@ -75,6 +75,9 @@ nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decorat
 nav a i{font-style:normal;font-size:21px;line-height:1}
 nav a.an{color:var(--navy);font-weight:700}
 .leer{color:var(--mute);text-align:center;margin-top:40px}
+.spruch{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:radial-gradient(ellipse at 30% 0%,#163064,#021128 75%);color:#fff}
+.spruch p{margin:0;font-family:Georgia,serif;font-size:20px;line-height:1.35}.spruch p b{color:var(--gold);font-weight:400}
+.spruch small{display:block;margin-top:8px;color:#aab6cc;font-size:13px}
 .advent{display:flex;align-items:center;gap:14px;margin:14px 0 0;padding:16px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#7a1020,#a3182c 60%,#c8a54d);box-shadow:0 6px 18px rgba(122,16,32,.25)}
 .advent i{font-style:normal;font-size:34px}.advent b{font-family:Georgia,serif;font-weight:400;font-size:19px;display:block}.advent small{color:#ffe9c2}
 #musik.an{background:var(--gold);color:var(--navy)}
@@ -181,7 +184,7 @@ function route(){
  if(h.startsWith("suche-"))return suche(h.slice(6));
  const [bid,si]=h.split("-");const b=D.bereiche.find(x=>x.id===bid);
  if(!b){kopf("Berater-App",false);setNav("");
-  $("#main").innerHTML=`<p class="gruss">Hallo 👋 Was brauchst du gerade?</p>${suchfeld()}${new Date().getMonth()===11?`<a class="advent" href="https://tommyt2812.github.io/adventskalender/" target="_blank" rel="noopener"><i>🎄</i><span><b>Adventskalender 2026</b><small>Heutiges Türchen öffnen · zum Teilen mit Kunden</small></span></a>`:""}<div class="kacheln">`+D.bereiche.map(b=>`<a href="#${b.id}"><i>${b.i}</i><b>${esc(b.t)}</b><small>${b.seiten.length} Seiten</small></a>`).join("")+`</div><p class="fuss">Stand der Inhalte: ${esc(D.stand)} · funktioniert auch offline</p>`;
+  $("#main").innerHTML=`<p class="gruss">Hallo 👋 Was brauchst du gerade?</p><div class="spruch"><p>„Der Ruhm folgt der <b>Tat</b> wie der Schatten dem Körper.“</p><small>nach Cicero · Heute eine Tat: ein Anruf, ein Termin, ein Gespräch.</small></div>${suchfeld()}${new Date().getMonth()===11?`<a class="advent" href="https://tommyt2812.github.io/adventskalender/" target="_blank" rel="noopener"><i>🎄</i><span><b>Adventskalender 2026</b><small>Heutiges Türchen öffnen · zum Teilen mit Kunden</small></span></a>`:""}<div class="kacheln">`+D.bereiche.map(b=>`<a href="#${b.id}"><i>${b.i}</i><b>${esc(b.t)}</b><small>${b.seiten.length} Seiten</small></a>`).join("")+`</div><p class="fuss">Stand der Inhalte: ${esc(D.stand)} · funktioniert auch offline</p>`;
   return bindSuche()}
  setNav(b.id);
  if(si===undefined){kopf(b.t,true);$("#main").innerHTML=`<div class="liste">`+b.seiten.map((s,i)=>`<a href="#${b.id}-${i}"><span>${esc(s.t)}</span></a>`).join("")+`</div>`;return}
