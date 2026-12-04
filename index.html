@@ -32,6 +32,14 @@ button,input{font:inherit}
 .btn{display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);font-weight:700;font-size:17px;cursor:pointer}
 .btn:disabled{opacity:.6}
 #fehler{color:#ffb4b4;min-height:24px;margin-top:12px;text-align:center}
+#ok{background:#123a2a;color:#c9f2dc;border-radius:12px;padding:12px 14px;margin-top:10px;text-align:center}
+#login .modus{font-family:Georgia,serif;color:var(--sand);font-size:20px;text-align:center;margin:0 0 2px}
+#login .tipp{color:#9fb0cc;font-size:13px;margin:8px 0 0}
+#login .wechsel{text-align:center;font-size:14px;margin:14px 0 0}#login .wechsel a{color:var(--sand)}
+.art-box{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+.artliste{padding-left:0;list-style:none}.artliste li{margin:8px 0}.artliste em{color:var(--mute);font-size:13px;font-style:normal}
+.art-box header{position:static}.art-box iframe{flex:1;width:100%;border:0;background:#fff}
+.art-hinweis{max-width:440px;margin:40px auto;padding:22px;text-align:center}.art-hinweis h3{font-family:Georgia,serif;font-weight:400;color:var(--navy);font-size:22px}
 #login small{display:block;text-align:center;color:#8796b0;margin-top:22px;font-size:13px}
 /* App */
 #app{min-height:100%;display:flex;flex-direction:column}
@@ -113,15 +121,23 @@ nav a{font-size:10px;white-space:nowrap;letter-spacing:-.2px}
  <h1>Berater-App</h1>
  <p class="u">Leitfäden, Tipps und Zahlen – immer dabei.</p>
  <form id="lf" autocomplete="on">
-  <label for="mail">Name oder E-Mail</label>
-  <input id="mail" type="text" autocomplete="username" required autocapitalize="none" spellcheck="false">
+  <p class="modus" id="modus-t">Anmelden</p>
+  <label for="mail">Deine private E-Mail</label>
+  <input id="mail" type="email" autocomplete="username" required autocapitalize="none" spellcheck="false" inputmode="email">
   <label for="pw">Passwort</label>
   <input id="pw" type="password" autocomplete="current-password" required>
-  <label class="bleib"><input id="bleib" type="checkbox" checked> Auf diesem Handy angemeldet bleiben</label>
+  <div id="reg-felder" class="hide">
+   <label for="pw2">Passwort wiederholen</label>
+   <input id="pw2" type="password" autocomplete="new-password">
+   <p class="tipp">Mindestens 10 Zeichen – am besten ein kurzer Satz. Danach bekommst du eine E-Mail mit einem Bestätigungslink.</p>
+  </div>
+  <label class="bleib" id="bleib-l"><input id="bleib" type="checkbox" checked> Auf diesem Handy angemeldet bleiben</label>
   <button class="btn" id="lb" type="submit">Anmelden</button>
   <div id="fehler" role="alert"></div>
+  <div id="ok" role="status" class="hide"></div>
+  <p class="wechsel"><a href="#" id="zur-reg">Neu hier? Zugang anlegen</a><span id="trenn"> · </span><a href="#" id="vergessen">Passwort vergessen?</a><a href="#" id="zur-anm" class="hide">‹ Zurück zur Anmeldung</a></p>
  </form>
- <small>Nur für berechtigte Personen. Inhalte sind verschlüsselt, nur zum Ansehen in der App.<br>Gezählt wird, wann dein Zugang (Nummer bzw. Name) die App, ihre Bereiche und Videos öffnet.</small>
+ <small>Nur für berechtigte Personen. Nur private E-Mail-Adressen, keine @deutsche-foerderberatung.de.<br>Inhalte sind verschlüsselt, nur zum Ansehen in der App. Gezählt wird, wann dein Zugang (E-Mail bzw. Nummer) die App, ihre Bereiche, Videos und Artefakte öffnet.</small>
 </section>
 
 <div id="intro" class="hide"><img src="icon-192.png" alt=""><h1>Berater-App</h1><p>Leitfäden · Zahlen · Videos – alles dabei.</p><div class="los">Los geht's</div></div>
@@ -157,15 +173,31 @@ async function sende(){if(!STAT||!navigator.onLine)return;let q=[];try{q=JSON.pa
  try{await fetch(STAT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(q)});LS.set("ba-q","[]")}catch(e){}}
 addEventListener("online",sende);
 let NR="";
+const SERVER=STAT;                                   // dieselbe Google-Web-App: Statistik + Konten + Artefakt-Zähler
+const GESPERRT=/@deutsche-foerderberatung\.de$/i, MAILRE=/^[^\s@]{1,64}@[^\s@]+\.[a-z]{2,}$/i;
+function pruefeMail(m){m=m.trim().toLowerCase();if(!MAILRE.test(m))throw new Error("Bitte deine E-Mail-Adresse eingeben.");
+ if(GESPERRT.test(m))throw new Error("Bitte deine private E-Mail verwenden – Adressen @deutsche-foerderberatung.de sind gesperrt.");return m}
+async function frage(daten){if(!SERVER)throw new Error("Registrierung ist noch nicht eingerichtet – bitte bei Tommy melden.");
+ let r;try{r=await fetch(SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(daten)})}catch(e){throw new Error(navigator.onLine?"Server nicht erreichbar – bitte später nochmal.":"Dafür brauchst du Internet.")}
+ const j=await r.json().catch(()=>({ok:false,f:"Server-Antwort unlesbar."}));if(!j.ok)throw new Error(j.f||"Das hat nicht geklappt.");return j}
+// Prüfwert fürs Server-Konto: PBKDF2 aus Passwort + Salt (das Passwort selbst verlässt das Handy nie)
+async function pruefwert(pw,salt){const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("berater-app-konto:"+salt),iterations:310000,hash:"SHA-256"},base,256);
+ return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,"0")).join("")}
 async function anmelden(mail,pw){
- const name=mail.trim(),z=await hole("zugaenge.json");
- // eigener Zugang zuerst, sonst Team-Passwort (dann zählt der eingegebene Name)
- const e=z.z[await hex("berater-app:"+name.toLowerCase())]||(z.team&&{...z.team,n:name});
- if(!e)throw new Error("Name oder Passwort stimmt nicht.");
- const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
- const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(e.s),iterations:z.runden,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
- try{NR=String(e.n||"?");return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(e.iv)},kek,ub(e.k)))}catch(x){throw new Error("Name oder Passwort stimmt nicht.")}
-}
+ const m=pruefeMail(mail),z=await hole("zugaenge.json");
+ const e=z.z[await hex("berater-app:"+m)];          // 1) von Tommy angelegter Zugang (z. B. seiner)
+ if(e){const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+  const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(e.s),iterations:z.runden,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  try{NR=String(e.n||"?");return {k:new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(e.iv)},kek,ub(e.k)))}}catch(x){if(!SERVER)throw new Error("E-Mail oder Passwort stimmt nicht.")}}
+ if(!SERVER)throw new Error("E-Mail oder Passwort stimmt nicht.");
+ const {s,ns}=await frage({a:"salt",mail:m});                                   // 2) selbst registriertes Konto
+ const j=await frage({a:"login",mail:m,v:await pruefwert(pw,s),vn:ns?await pruefwert(pw,ns):""});
+ NR=m;return {k:ub(j.k),t:j.t,m}}
+async function registrieren(mail,pw,pw2){
+ const m=pruefeMail(mail);if(pw.length<10)throw new Error("Das Passwort braucht mindestens 10 Zeichen.");if(pw!==pw2)throw new Error("Die Passwörter sind nicht gleich.");
+ const salt=bu(crypto.getRandomValues(new Uint8Array(16)));
+ await frage({a:"registrieren",mail:m,s:salt,v:await pruefwert(pw,salt)});return m}
 const MUSIK=(()=>{ // Musik: echte Klavier-Aufnahmen (musik/*.mp3, frei lizenziert) + Stille Nacht als Spieluhr im Browser:
  // Klavier: echte Aufnahmen, frei lizenziert (Nachweis auf der Startseite). Weihnacht: Gruber „Stille Nacht“ (1818).
  let ctx=null,out=null,hall=null,modus=null,timer=null,naechste=0,schritt=0;
@@ -208,15 +240,26 @@ function start(daten,neu){MUSIK.knopf();if(MUSIK.gewuenscht()&&navigator.userAct
 if(neu){intro();melde("anmeldung")}melde("geöffnet");
 D=daten;$("#login").classList.add("hide");$("#app").classList.remove("hide");baueNav();route()}
 
+let REG=false;
+function modus(reg,vergessen){REG=reg;$("#reg-felder").classList.toggle("hide",!reg);$("#bleib-l").classList.toggle("hide",reg);
+ $("#zur-reg").classList.toggle("hide",reg);$("#vergessen").classList.toggle("hide",reg);$("#trenn").classList.toggle("hide",reg);$("#zur-anm").classList.toggle("hide",!reg);
+ $("#modus-t").textContent=reg?(vergessen?"Neues Passwort festlegen":"Zugang anlegen"):"Anmelden";$("#lb").textContent=reg?(vergessen?"Neues Passwort speichern":"Zugang anlegen"):"Anmelden";
+ $("#pw").autocomplete=reg?"new-password":"current-password";$("#pw2").required=reg;$("#fehler").textContent="";$("#ok").classList.add("hide")}
+$("#zur-reg").onclick=e=>{e.preventDefault();modus(true,false)};$("#vergessen").onclick=e=>{e.preventDefault();modus(true,true)};$("#zur-anm").onclick=e=>{e.preventDefault();modus(false)};
+if(!SERVER){$("#zur-reg").textContent="Neu hier? Zugang bald selbst anlegbar – bis dahin bei Tommy melden";$("#zur-reg").onclick=e=>e.preventDefault();$("#vergessen").classList.add("hide");$("#trenn").classList.add("hide")}
 $("#lf").addEventListener("submit",async ev=>{
- ev.preventDefault();const b=$("#lb");b.disabled=true;b.textContent="Prüfe …";$("#fehler").textContent="";
- try{const k=await anmelden($("#mail").value,$("#pw").value);const d=await oeffne(k);
-  if($("#bleib").checked){LS.set("ba-k",bu(k));LS.set("ba-nr",NR)}else{sessionStorage.setItem("ba-k",bu(k));sessionStorage.setItem("ba-nr",NR)}
+ ev.preventDefault();const b=$("#lb"),txt=b.textContent;b.disabled=true;b.textContent="Prüfe …";$("#fehler").textContent="";$("#ok").classList.add("hide");
+ try{
+  if(REG){const m=await registrieren($("#mail").value,$("#pw").value,$("#pw2").value);$("#pw").value=$("#pw2").value="";modus(false);
+   $("#ok").textContent="✉️ Fast geschafft: Wir haben dir eine E-Mail an "+m+" geschickt. Tippe auf den Link darin – danach hier anmelden.";$("#ok").classList.remove("hide");b.disabled=false;return}
+  const r=await anmelden($("#mail").value,$("#pw").value);const d=await oeffne(r.k);
+  const sp=$("#bleib").checked?LS:{set:(k,v)=>sessionStorage.setItem(k,v)};
+  sp.set("ba-k",bu(r.k));sp.set("ba-nr",NR);if(r.t){sp.set("ba-t",r.t);sp.set("ba-m",r.m)}
   $("#pw").value="";start(d,true)}
- catch(x){$("#fehler").textContent=navigator.onLine?x.message:"Für die erste Anmeldung brauchst du Internet."}
- b.disabled=false;b.textContent="Anmelden";
+ catch(x){$("#fehler").textContent=navigator.onLine||REG?x.message:"Für die erste Anmeldung brauchst du Internet."}
+ b.disabled=false;if(b.textContent==="Prüfe …")b.textContent=txt;
 });
-$("#aus").onclick=()=>{MUSIK.stop();LS.del("ba-k");LS.del("ba-nr");try{sessionStorage.removeItem("ba-k")}catch(e){}D=null;location.hash="";$("#app").classList.add("hide");$("#login").classList.remove("hide")};
+$("#aus").onclick=()=>{MUSIK.stop();["ba-k","ba-nr","ba-t","ba-m"].forEach(k=>{LS.del(k);try{sessionStorage.removeItem(k)}catch(e){}});D=null;location.hash="";$("#app").classList.add("hide");$("#login").classList.remove("hide")};
 $("#zurueck").onclick=()=>history.back();
 
 function baueNav(){
@@ -247,6 +290,7 @@ function route(){
    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:b.dataset.name});
    else location.href=b.dataset.datei}catch(e){if(e.name!=="AbortError")location.href=b.dataset.datei}});
  document.querySelectorAll(".inhalt .vid button").forEach(btn=>btn.onclick=()=>spiele(btn.parentNode,btn.textContent.replace("▶ ","")));
+ document.querySelectorAll(".inhalt button.art").forEach(btn=>btn.onclick=()=>artefakt(btn));
 }
 // Videos: verschlüsselt laden, nur in der App abspielen, Wasserzeichen mit Zugangsnummer
 let VK=null;
@@ -258,7 +302,7 @@ async function spiele(box,titel){
   const mp4=await crypto.subtle.decrypt({name:"AES-GCM",iv:roh.slice(0,12)},VK,roh.slice(12));
   const url=URL.createObjectURL(new Blob([mp4],{type:"video/mp4"}));
   const p=document.createElement("div");p.className="player";
-  p.innerHTML=`<video controls playsinline autoplay controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback></video><div class="wz">Berater-App · Zugang Nr. ${esc(LS.get("ba-nr")||sessionStorage.getItem("ba-nr")||"?")}</div>`;
+  p.innerHTML=`<video controls playsinline autoplay controlslist="nodownload noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback></video><div class="wz">Berater-App · ${(n=>n.includes("@")?esc(n):"Zugang Nr. "+esc(n))(LS.get("ba-nr")||sessionStorage.getItem("ba-nr")||"?")}</div>`;
   const v=p.querySelector("video"),wz=p.querySelector(".wz");v.src=url;v.oncontextmenu=e=>e.preventDefault();
   const wander=()=>{wz.style.top=(8+Math.random()*70)+"%";wz.style.left=(4+Math.random()*45)+"%"};wander();const wi=setInterval(wander,6000);
   v.onplay=()=>MUSIK.leiser(true);v.onpause=v.onended=()=>MUSIK.leiser(false);
@@ -266,6 +310,26 @@ async function spiele(box,titel){
   l.replaceWith(p);melde("video",titel)}
  catch(e){l.textContent=navigator.onLine?"Video konnte nicht geladen werden.":"Videos brauchen beim ersten Ansehen Internet."}
 }
+// Artefakte: einmal in der App ansehen und nutzen (Tommys Vollversion unbegrenzt), danach Hinweis auf Claude
+const merk=k=>LS.get(k)||(()=>{try{return sessionStorage.getItem(k)}catch(e){return null}})();
+async function artefakt(btn){
+ const id=btn.dataset.id,titel=btn.dataset.t,alt=btn.textContent;btn.disabled=true;btn.textContent="Wird geöffnet …";
+ try{let n=1;
+  if(!D.voll){const t=merk("ba-t"),m=merk("ba-m"),lk="ba-art-"+id;
+   if(SERVER&&t&&m){try{n=(await frage({a:"artefakt",mail:m,t,id})).anzahl}catch(e){n=+(LS.get(lk)||0)+1}}else n=+(LS.get(lk)||0)+1;
+   LS.set(lk,String(Math.max(n,+(LS.get(lk)||0)+1)))}
+  if(n>1)return artBox(titel,`<div class="art-hinweis"><h3>Schon einmal genutzt</h3><p>„${esc(titel)}“ kannst du in der App <b>einmal</b> ausprobieren – das hast du schon.</p><p>Zum Weiterarbeiten bitte <b>bei Claude anmelden</b>. Die Seite öffnet sich dort, sobald Tommy sie für dich freigegeben hat.</p><p><a class="knopf" href="https://claude.ai/artifact/${encodeURIComponent(id)}" target="_blank" rel="noopener">In Claude öffnen</a></p><p class="laedt">Kein Claude-Konto? Kostenlos anlegen unter claude.ai – dann Tommy Bescheid geben.</p></div>`);
+  VK=VK||await crypto.subtle.importKey("raw",ub(D.vk),"AES-GCM",false,["decrypt"]);
+  const r=await fetch("a/"+btn.dataset.a+".bin");if(!r.ok)throw 0;const roh=new Uint8Array(await r.arrayBuffer());
+  const seite=dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:roh.slice(0,12)},VK,roh.slice(12)));
+  const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox");f.srcdoc=seite;f.title=titel;
+  artBox(titel+(D.voll?"":" · einmalig"),f);melde("artefakt",titel)}
+ catch(e){alert(navigator.onLine?"Konnte nicht geöffnet werden.":"Beim ersten Öffnen brauchst du Internet.")}
+ finally{btn.disabled=false;btn.textContent=alt}}
+function artBox(titel,inhalt){const b=document.createElement("div");b.className="art-box";
+ b.innerHTML=`<header><h2></h2><button class="ib" aria-label="Schließen" title="Schließen">✕</button></header>`;b.querySelector("h2").textContent=titel;
+ if(typeof inhalt==="string"){const d=document.createElement("div");d.innerHTML=inhalt;b.appendChild(d)}else b.appendChild(inhalt);
+ b.querySelector("button").onclick=()=>b.remove();document.body.appendChild(b)}
 document.addEventListener("contextmenu",e=>{if(e.target.closest("#app")&&!e.target.closest("input"))e.preventDefault()});
 function suche(w){
  kopf("Suche",true);setNav("");const q=w.toLowerCase().split(/\s+/).filter(Boolean),tr=[];
