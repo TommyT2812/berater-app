@@ -74,6 +74,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:
 nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-size:11px;padding:4px 0;min-height:48px;justify-content:center}
 nav a i{font-style:normal;font-size:21px;line-height:1}
 nav a.an{color:var(--navy);font-weight:700}
+nav{grid-auto-columns:minmax(39px,1fr);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{font-size:10px;white-space:nowrap;letter-spacing:-.2px}
+.code{margin:12px 0}.code pre{background:#0b1a33;color:#e8eef8;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;max-height:340px;overflow:auto}
+.code .kopier{margin-bottom:8px}
+.vkbild{display:block;width:100%;max-width:360px;margin:12px auto;border-radius:18px;box-shadow:0 8px 24px rgba(2,17,40,.25);-webkit-touch-callout:none;pointer-events:none}
 .leer{color:var(--mute);text-align:center;margin-top:40px}
 .spruch{margin:14px 0 0;padding:16px 18px;border-radius:18px;background:radial-gradient(ellipse at 30% 0%,#163064,#021128 75%);color:#fff}
 .spruch p{margin:0;font-family:Georgia,serif;font-size:20px;line-height:1.35}.spruch p b{color:var(--gold);font-weight:400}
@@ -160,44 +165,49 @@ async function anmelden(mail,pw){
  const kek=await crypto.subtle.deriveKey({name:"PBKDF2",salt:ub(e.s),iterations:z.runden,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
  try{NR=String(e.n||"?");return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(e.iv)},kek,ub(e.k)))}catch(x){throw new Error("Name oder Passwort stimmt nicht.")}
 }
-const MUSIK=(()=>{ // Musik per WebAudio, keine Dateien. Rock: eigener Riff (Original). Weihnacht: Stille Nacht (Gruber 1818, gemeinfrei).
- let ctx=null,out=null,modus=null,timer=null,naechste=0,schritt=0;
+const MUSIK=(()=>{ // Musik per WebAudio, keine Dateien – nur gemeinfreie Werke, selbst gespielt:
+ // Klavier: Beethoven „Ode an die Freude“ (1824) + „Für Elise“ (1810). Weihnacht: Gruber „Stille Nacht“ (1818).
+ let ctx=null,out=null,hall=null,modus=null,timer=null,naechste=0,schritt=0;
  const hz=m=>440*2**((m-69)/12);
- function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination)}
- function verzerrer(){const w=ctx.createWaveShaper(),n=1024,c=new Float32Array(n),k=38;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(1+k)*x/(1+k*Math.abs(x))}w.curve=c;w.oversample="4x";return w}
- let gitarre=null;
- function gitarreBus(){if(gitarre)return gitarre;const d=verzerrer(),lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type="lowpass";lp.frequency.value=2600;g.gain.value=.22;d.connect(lp).connect(g).connect(out);gitarre=d;return d}
- function akkord(m,t,dauer){const bus=gitarreBus(),g=ctx.createGain();g.connect(bus);
-  [[m,0],[m+7,0],[m+12,4]].forEach(([n,dt])=>{const o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=hz(n);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+dauer+.05)});
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.005);g.gain.exponentialRampToValueAtTime(dauer>.3?.25:.02,t+dauer);g.gain.linearRampToValueAtTime(0,t+dauer+.04)}
- function rauschen(t,dauer,hp,laut){const b=ctx.createBuffer(1,ctx.sampleRate*dauer,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const q=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();q.buffer=b;f.type="highpass";f.frequency.value=hp;q.connect(f).connect(g).connect(out);
-  g.gain.setValueAtTime(laut,t);g.gain.exponentialRampToValueAtTime(.001,t+dauer);q.start(t)}
- function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);o.connect(g).connect(out);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.32)}
- function snare(t){rauschen(t,.18,1400,.45);const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=190;o.connect(g).connect(out);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.start(t);o.stop(t+.12)}
- // 4 Takte à 8 Achtel. Kleinbuchstabe = kurz abgedämpft, Großbuchstabe = klingt, "-" = Pause. Töne: a=A2 g=G2 c=C3 d=D3 e=E3
- const RIFF="aa-aaaga"+"c-cdE-dc"+"aa-aaaga"+"c-cdE-G-", TON={a:45,g:43,c:48,d:50,e:52};
- const E8=60/138/2;
- function rockSchritt(t){const i=schritt%32,z=RIFF[i];
-  if(z!=="-"){const lang=z===z.toUpperCase();let dauer=lang?E8*2:E8*.55;akkord(TON[z.toLowerCase()],t,dauer)}
-  if(schritt>=16){const b=i%8;if(b===0||b===4||b===5&&i%16>8)kick(t);if(b===2||b===6)snare(t);rauschen(t,.04,7000,b%2?.08:.14)}
-  schritt++;return E8}
+ function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
+  // leichter Raumklang: kurzes Echo, gefiltert
+  const d=ctx.createDelay(),fb=ctx.createGain(),lp=ctx.createBiquadFilter();d.delayTime.value=.19;fb.gain.value=.22;lp.type="lowpass";lp.frequency.value=1800;
+  hall=ctx.createGain();hall.gain.value=.35;hall.connect(d);d.connect(lp).connect(fb).connect(d);lp.connect(out)}
+ // Klavierklang: Grundton + leise Obertöne, schneller Anschlag, natürliches Ausklingen
+ function klavier(m,t,dauer,laut){const g=ctx.createGain(),f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(900,t+dauer+.6);
+  g.connect(f);f.connect(out);f.connect(hall);
+  [[1,"triangle",1],[2,"sine",.35],[3,"sine",.12],[4,"sine",.05]].forEach(([k,typ,l])=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type=typ;o.frequency.value=hz(m)*k;o.detune.value=k>1?2:0;og.gain.value=l;o.connect(og).connect(g);o.start(t);o.stop(t+dauer+1.6)});
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.006);g.gain.exponentialRampToValueAtTime(laut*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0004,t+dauer+1.5)}
+ // Stück = Liste [Melodie-MIDI oder null (Pause), Dauer in s, Bass-MIDI oder null]
+ const NOTE={C:60,D:62,E:64,F:65,G:67,g:55};
+ function ode(){const q=.34,teile=["E2 E2 F2 G2 G2 F2 E2 D2 C2 C2 D2 E2 E3 D1 D4","E2 E2 F2 G2 G2 F2 E2 D2 C2 C2 D2 E2 D3 C1 C4","D2 D2 E2 C2 D2 E1 F1 E2 C2 D2 E1 F1 E2 D2 C2 D2 g4","E2 E2 F2 G2 G2 F2 E2 D2 C2 C2 D2 E2 D3 C1 C4"],
+  BASS="CGCGCGCCGCGGCGCC",TB={C:48,G:43},r=[];let ach=0;
+  teile.join(" ").split(" ").forEach(x=>{const n=+x.slice(1);r.push([NOTE[x[0]]+12,n*q,ach%8===0?TB[BASS[(ach/8)%16]]:null]);ach+=n});return r}
+ function elise(){const s=.2,r=[],add=(m,n,b)=>r.push([m,n*s,b||null]);
+  const motiv=()=>{[76,75,76,75,76,71,74,72].forEach(m=>add(m,1))};
+  const schluss=(ende)=>{add(69,2,45);add(null,1);[60,64,69].forEach(m=>add(m,1));add(71,2,40);add(null,1);(ende?[64,72,71]:[64,68,71]).forEach(m=>add(m,1))};
+  motiv();schluss(false);add(72,2,45);add(null,1);[64,76,75].forEach(m=>add(m,1));motiv();schluss(true);add(69,6,45);add(null,3);
+  return r.concat(r)}
+ const KLAVIER=[...ode(),[null,1.4,null],...elise(),[null,1.4,null]];
+ function klavierSchritt(t){const [m,d,b]=KLAVIER[schritt%KLAVIER.length];schritt++;
+  if(m)klavier(m,t,d,.2);if(b){klavier(b,t,d*2,.13);klavier(b+7,t+.02,d*2,.06)}return d}
  const N={C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74,e:76,f:77};
  const SN="G3 A1 G2 E6 G3 A1 G2 E6 d4 d2 B6 c4 c2 G6 A4 A2 c3 B1 A2 G3 A1 G2 E6 A4 A2 c3 B1 A2 G3 A1 G2 E6 d4 d2 f3 d1 B2 c6 e6 c3 G1 E2 G3 F1 D2 C12 -12".split(" ");
  function spieluhr(m,t,dauer){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=hz(m);o.connect(g).connect(out);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+Math.max(1.2,dauer*1.6));o.start(t);o.stop(t+dauer*1.6+1.3)}
  function nachtSchritt(t){const x=SN[schritt%SN.length];schritt++;const d=+x.slice(1)*.27;if(x[0]!=="-")spieluhr(N[x[0]]+12,t,d);return d}
- function planer(){while(naechste<ctx.currentTime+.25)naechste+=(modus==="rock"?rockSchritt:nachtSchritt)(naechste)}
+ function planer(){while(naechste<ctx.currentTime+.3)naechste+=(modus==="klavier"?klavierSchritt:nachtSchritt)(naechste)}
+ const LAUT=.9,LEISE=.32;
  function start(m){m=m||wahl();if(m==="aus")return stop();init();ctx.resume();clearInterval(timer);modus=m;schritt=0;naechste=ctx.currentTime+.08;
   // erst ein paar Sekunden normal laut, dann leise im Hintergrund
-  const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(m==="rock"?.8:.9,t);out.gain.setValueAtTime(m==="rock"?.8:.9,t+7);out.gain.linearRampToValueAtTime(m==="rock"?.14:.3,t+10);
+  const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(LAUT,t);out.gain.setValueAtTime(LAUT,t+7);out.gain.linearRampToValueAtTime(LEISE,t+10);
   timer=setInterval(planer,60);planer();knopf()}
  function stop(){clearInterval(timer);modus=null;if(ctx)ctx.suspend();knopf()}
- function leiser(an){if(!ctx||!modus)return;const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.linearRampToValueAtTime(an?0:(modus==="rock"?.14:.3),t+.4)}
- const wahl=()=>LS.get("ba-musik2")||"rock";
- const SYM={rock:"🎸",weihnacht:"🎄",aus:"🔇"};
- function knopf(){const b=$("#musik");const w=wahl();b.textContent=SYM[w];b.classList.toggle("an",!!modus);b.title="Musik: "+{rock:"Rock",weihnacht:"Stille Nacht",aus:"aus"}[w]+" (tippen zum Wechseln)"}
- function weiter(){const w={rock:"weihnacht",weihnacht:"aus",aus:"rock"}[wahl()];LS.set("ba-musik2",w);w==="aus"?stop():start(w);knopf()}
+ function leiser(an){if(!ctx||!modus)return;const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.linearRampToValueAtTime(an?0:LEISE,t+.4)}
+ const wahl=()=>{const w=LS.get("ba-musik3");return w||(new Date().getMonth()===11?"weihnacht":"klavier")};
+ const SYM={klavier:"🎹",weihnacht:"🎄",aus:"🔇"};
+ function knopf(){const b=$("#musik");const w=wahl();b.textContent=SYM[w];b.classList.toggle("an",!!modus);b.title="Musik: "+{klavier:"Klavier – Ode an die Freude & Für Elise",weihnacht:"Stille Nacht",aus:"aus"}[w]+" (tippen zum Wechseln)"}
+ function weiter(){const w={klavier:"weihnacht",weihnacht:"aus",aus:"klavier"}[wahl()];LS.set("ba-musik3",w);w==="aus"?stop():start(w);knopf()}
  return {start,stop,an:()=>!!modus,gewuenscht:()=>wahl()!=="aus",knopf,weiter,leiser};
 })();
 $("#musik").onclick=e=>{e.stopPropagation();MUSIK.weiter()};
@@ -239,6 +249,9 @@ function route(){
  if(si===undefined){kopf(b.t,true);$("#main").innerHTML=`<div class="liste">`+b.seiten.map((s,i)=>`<a href="#${b.id}-${i}"><span>${esc(s.t)}</span></a>`).join("")+`</div>`;return}
  const s=b.seiten[+si];if(!s)return;kopf(s.t,true);
  $("#main").innerHTML=`<div class="inhalt">${s.h}</div>`;
+ document.querySelectorAll(".inhalt .kopier").forEach(b=>b.onclick=async()=>{const t=b.nextElementSibling.textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent="✅ Kopiert – jetzt in Claude einfügen"}catch(e){const r=document.createRange();r.selectNodeContents(b.nextElementSibling);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Markiert – jetzt kopieren"}
+  setTimeout(()=>b.textContent="📋 Text kopieren",2500)});
  document.querySelectorAll(".inhalt [data-datei]").forEach(b=>b.onclick=async()=>{
   try{const r=await fetch(b.dataset.datei),f=new File([await r.blob()],b.dataset.name,{type:"application/pdf"});
    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:b.dataset.name});
