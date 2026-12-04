@@ -1,5 +1,5 @@
 // Offline-Speicher der Berater-App. Die Version setzt tools/berater-app.py bei jedem Bauen neu.
-const V = 'b-20261204234059';
+const V = 'b-20261204234821';
 const DATEIEN = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inhalt.json', 'inhalt-team.json', 'zugaenge.json',
   '22-gratis-tipps.pdf', 'spiel/rentenweg.html', 'spiel/rechner.html', 'spiel/fonts/fonts.css',
   'spiel/fonts/Figtree-latin.woff2', 'spiel/fonts/Figtree-latin-ext.woff2', 'spiel/fonts/SourceSerif4-latin.woff2', 'spiel/fonts/SourceSerif4-latin-ext.woff2'];
