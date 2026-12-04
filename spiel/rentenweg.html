@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Rentenweg – sammle deine Rentenpunkte | Tommy Toppmöller</title>
+<meta name="description" content="Kleines Spiel: Lauf durch dein Berufsleben von 25 bis 67, sammle Rentenpunkte und sieh, wie groß deine Rentenlücke ist. Vereinfachte Beispielrechnung, Stand 2026.">
+<meta name="theme-color" content="#0b1830">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --navy:#0b1830; --navy2:#13284d; --navy3:#1b3766; --gold:#c9a24a; --gold2:#ecd391;
+  --text:#eef2f8; --muted:#9fb0c8; --ok:#4fc38a; --bad:#ef6b5b; --line:rgba(255,255,255,.12);
+  --radius:18px; --infl:#f0a04b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text);
+  background:radial-gradient(900px 500px at 85% -10%,#1b3766 0%,transparent 60%),var(--navy);line-height:1.55;font-size:16px;min-height:100vh}
+a{color:var(--gold2)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--gold2);color:var(--navy);padding:8px 12px;border-radius:8px}
+.wrap{width:min(760px,100% - 32px);margin-inline:auto}
+header{padding:16px 0 4px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.brand a{color:var(--text);text-decoration:none;font-weight:700}
+.brand a b{color:var(--gold2);font-weight:700}
+@media (max-width:420px){.brand a b{display:none}}
+.brand .back{color:var(--muted);font-weight:600}
+.kopfR{display:flex;align-items:center;gap:12px}
+.ton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--gold2);background:rgba(236,211,145,.12);color:var(--gold2);font:inherit;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.ton[aria-pressed=false]{border-color:rgba(255,255,255,.4);color:var(--muted);background:none}
+.ton .eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px;width:13px}
+.ton .eq i{display:block;width:3px;height:5px;background:currentColor;border-radius:1px}
+.ton .eq i:nth-child(2){height:11px}.ton .eq i:nth-child(3){height:8px}
+.ton[aria-pressed=false] .eq i{height:3px}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+@media (max-width:420px){.brand .back{display:none}}
+@media (max-width:620px){.brand a b{display:none}}
+h1{font-size:clamp(28px,7.5vw,42px);line-height:1.1;letter-spacing:-.02em;margin:18px 0 10px;font-weight:800;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold2)}
+h2{font-size:clamp(21px,5vw,26px);line-height:1.2;margin:0 0 10px;font-weight:800;text-wrap:balance}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px}
+.lead{color:var(--muted);font-size:16.5px}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin:16px 0}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;font:inherit;font-weight:700;font-size:15.5px;text-decoration:none;border:1px solid transparent;cursor:pointer;touch-action:manipulation}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1830}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(255,255,255,.28)}
+.btn-link{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;padding:8px 6px;font:inherit;cursor:pointer}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.fld{display:block;font-weight:700;font-size:15px;margin:6px 0 2px}
+.big{font-size:34px;font-weight:800;color:var(--gold2);line-height:1.15;font-variant-numeric:tabular-nums}
+.big small{font-size:14px;font-weight:600;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--gold);height:40px;margin:2px 0 0}
+.hint{font-size:13.5px;color:var(--muted)}
+ul.regeln{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ul.regeln li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:15px}
+ul.regeln i{width:14px;height:14px;border-radius:4px;margin-top:5px;display:block}
+.i-bad{background:var(--bad)}.i-ok{background:var(--ok)}.i-gold{background:var(--gold)}.i-infl{background:var(--infl)}
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+
+/* Spiel */
+.hud{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 8px}
+.hud div{background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.hud span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud .topf b{color:var(--ok)}
+.hud b.runter{color:var(--infl)}
+@media (max-width:699px){.hud{grid-template-columns:repeat(3,1fr)}}
+.bahn{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#081326}
+canvas{display:block;width:100%;height:min(46vh,340px);min-height:250px;touch-action:none;cursor:pointer}
+.fortschritt{height:6px;background:rgba(255,255,255,.08)}
+.fortschritt i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.meldung{min-height:44px;margin:8px 0 0;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14.5px;display:flex;align-items:center}
+.steuer{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:10px;margin-top:10px}
+.steuer .sprung[aria-disabled=true]{opacity:.4;filter:grayscale(.6)}
+@media (max-width:620px){.steuer{grid-template-columns:1fr 1fr}.steuer .sprung,.steuer .pause{grid-column:1/-1}.steuer .sprung{min-height:64px;font-size:18px}}
+.steuer .btn{min-height:58px;font-size:17px;border-radius:16px}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,10,22,.78);display:grid;place-items:center;padding:16px;overflow:auto}
+.dialog{width:min(520px,100%);background:var(--navy2);border:1px solid rgba(236,211,145,.45);border-radius:22px;padding:22px 18px;box-shadow:0 30px 80px -20px #000}
+.dialog .row .btn{flex:1 1 180px}
+
+/* Ende */
+.formel{font-size:17px;font-weight:700;line-height:1.4}
+.formel b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.wege{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.weg{background:#0e2040;border:1px solid var(--line);border-radius:16px;padding:14px 12px;min-width:0}
+.weg.pferd{border-color:rgba(79,195,138,.55)}
+.weg h3{display:flex;align-items:center;gap:6px;font-size:15px}
+.weg dl{margin:8px 0 0;display:grid;gap:8px}
+.weg dt{font-size:12px;color:var(--muted);line-height:1.3}
+.weg dd{margin:0;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.weg dd.gap{color:var(--bad)}.weg dd.zu{color:var(--ok)}
+.seg{display:inline-flex;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px;gap:2px}
+.seg button{min-width:58px;min-height:40px;border-radius:999px;border:0;background:none;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold2);color:#0b1830}
+.modi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modus{display:block;text-align:left;min-height:84px;padding:12px;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:#0e2040;color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation}
+.modus b{display:block;font-size:15.5px;line-height:1.25}
+.modus span{display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.3}
+.modus[aria-pressed=true]{border-color:var(--gold2);background:rgba(236,211,145,.12)}
+.seg2{display:flex;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px;gap:2px;margin-top:6px}
+.seg2 button{flex:1;min-height:44px;border-radius:999px;border:0;background:none;color:var(--text);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--gold2);color:#0b1830}
+ul.entsch{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+ul.entsch li{display:grid;grid-template-columns:30px 1fr;gap:8px}
+ul.entsch b{color:var(--gold2);font-variant-numeric:tabular-nums}
+ul.entsch strong{color:var(--infl)}
+.botschaft{font-size:clamp(19px,4.6vw,23px);font-weight:800;line-height:1.3;text-wrap:balance;margin:6px 0 14px}
+.botschaft em{font-style:normal;color:var(--gold2)}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
+details li{margin-bottom:6px}
+footer{padding:22px 0 34px;color:var(--muted);font-size:13px}
+footer a{color:var(--muted)}
+@media (max-width:420px){
+  .hud{gap:6px}
+  .hud div{padding:7px 8px}
+  .hud b{font-size:15.5px}
+  .steuer{grid-template-columns:1fr 1fr}
+  .steuer .sprung{grid-column:1/-1;min-height:64px;font-size:18px}
+  .steuer .pause{grid-column:1/-1;min-height:46px;font-size:15px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn{transition:transform .15s}
+  .ton.spielt .eq i{animation:eq .5s ease-in-out infinite}
+  .ton.spielt .eq i:nth-child(2){animation-delay:.17s}
+  .ton.spielt .eq i:nth-child(3){animation-delay:.34s}
+  .btn:hover{transform:translateY(-1px)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#haupt">Zum Inhalt springen</a>
+<header>
+  <div class="wrap brand">
+    <a href="../#extras">Tommy Toppmöller <b>· Vorsorge &amp; Förderungen</b></a>
+    <span class="kopfR">
+      <button class="ton" id="ton" type="button" aria-pressed="true" aria-label="Musik und Ton"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="tonText">Ton an</span></button>
+      <a class="back" href="../#extras">Zur App</a>
+    </span>
+  </div>
+</header>
+
+<main id="haupt" class="wrap">
+
+  <!-- START -->
+  <section id="start">
+    <h1>Der Rentenweg: <em>Wie weit kommst du zu Fuß?</em></h1>
+    <p class="lead">In zwei Minuten von 25 bis 67. Am Ende siehst du deine Rente – und deine Lücke.</p>
+
+    <div class="card">
+      <label class="fld" for="gehalt">Dein Bruttogehalt im Monat</label>
+      <div class="big"><span id="gehaltOut">3.500 €</span> <small id="punkteOut"></small></div>
+      <input type="range" id="gehalt" min="2000" max="7000" step="100" value="3500" aria-describedby="gehaltHint">
+      <p class="hint" id="gehaltHint">Rechnung: Jahresgehalt ÷ 51.944 € (Durchschnittsentgelt 2026) = Rentenpunkte pro Jahr.</p>
+    </div>
+
+    <div class="card">
+      <h2>Welches Spiel?</h2>
+      <div class="modi" role="group" aria-label="Spiel wählen">
+        <button type="button" class="modus" data-modus="arbeit" aria-pressed="true"><b>💼 Spiel 1 · Arbeitsleistung</b><span>Nur Arbeit und Rente.</span></button>
+        <button type="button" class="modus" data-modus="leben" aria-pressed="false"><b>🏡 Spiel 2 · Lebensspiel</b><span>Mit Alltag: Haus, Auto, Urlaub.</span></button>
+      </div>
+      <div id="immoWahl" hidden style="margin-top:12px">
+        <p class="fld" id="immoL" style="margin:0">Wie wohnst du?</p>
+        <div class="seg2" role="group" aria-labelledby="immoL">
+          <button type="button" data-immo="1" aria-pressed="false">🏠 Mit Immobilie</button>
+          <button type="button" data-immo="0" aria-pressed="true">🔑 Ohne Immobilie</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Mit Immobilie: sparen bis 85. Ohne: bis 67.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>So geht’s</h2>
+      <ul class="regeln">
+        <li><i class="i-gold"></i><span><strong>Spur wechseln:</strong> oben/unten tippen oder ↑ ↓. <strong>Springen:</strong> Knopf oder Leertaste.</span></li>
+        <li><i class="i-bad"></i><span><strong>Rot</strong> kostet Punkte.</span></li>
+        <li><i class="i-ok"></i><span><strong>Grün</strong> bringt Punkte oder Gehalt.</span></li>
+        <li><i class="i-gold"></i><span>Unterwegs entscheidest du: <strong>Pferd, Job, BU</strong> – im Lebensspiel auch Haus, Auto, Urlaub.</span></li>
+        <li><i class="i-infl"></i><span><strong>Inflation</strong> und eine <strong>schwere Krankheit</strong> kommen sicher.</span></li>
+      </ul>
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-gold" id="los" type="button">Los geht’s</button>
+        <button class="btn-link" id="ohne" type="button">Ohne Spiel direkt zum Ergebnis</button>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Ton aus? Knopf oben rechts.</p>
+    </div>
+  </section>
+
+  <!-- SPIEL -->
+  <section id="spiel" hidden aria-label="Spielfeld">
+    <div class="hud" aria-hidden="true">
+      <div><span>Alter</span><b id="hAlter">25</b></div>
+      <div><span>Rentenpunkte</span><b id="hPunkte">0,0</b></div>
+      <div><span>Rente/Monat</span><b id="hRente">0 €</b></div>
+      <div><span>Gehalt</span><b id="hGehalt">–</b></div>
+      <div><span>Kaufkraft</span><b id="hKauf">100 %</b></div>
+      <div class="topf"><span>Vorsorge-Topf</span><b id="hTopf">–</b></div>
+    </div>
+    <div class="bahn">
+      <canvas id="feld" tabindex="0" role="img" aria-label="Spielfeld mit drei Spuren. Oben tippen wechselt eine Spur nach oben, unten tippen eine Spur nach unten."></canvas>
+      <div class="fortschritt" aria-hidden="true"><i id="balken"></i></div>
+    </div>
+    <p class="meldung" id="meldung" role="status" aria-live="polite">Wechsle die Spur, um Rotem auszuweichen und Grünes einzusammeln.</p>
+    <div class="steuer">
+      <button class="btn btn-ghost" id="hoch" type="button" aria-label="Spur nach oben">▲ Hoch</button>
+      <button class="btn btn-ghost" id="runter" type="button" aria-label="Spur nach unten">▼ Runter</button>
+      <button class="btn btn-gold sprung" id="sprung" type="button" aria-disabled="false">⤴ Springen</button>
+      <button class="btn btn-ghost pause" id="pause" type="button" aria-pressed="false">Pause</button>
+    </div>
+    <p class="hint" style="margin-top:10px">Tastatur: ↑ ↓ oder W S · Leertaste = Springen · P = Pause. <button class="btn-link" id="abk" type="button">Zum Ergebnis springen</button></p>
+  </section>
+
+  <!-- ENDE -->
+  <section id="ende" hidden>
+    <p class="eyebrow">Angekommen mit 67</p>
+    <h1 id="endeTitel" tabindex="-1">Dein <em>Rentenweg</em> im Überblick</h1>
+
+    <div class="card">
+      <p class="eyebrow">Deine gesetzliche Rente</p>
+      <p class="formel" id="formel"></p>
+      <p class="hint" id="verlauf"></p>
+      <p class="hint" id="krankSatz" hidden></p>
+    </div>
+
+    <div class="card" id="lebenKarte" hidden>
+      <p class="eyebrow">Deine Entscheidungen</p>
+      <ul class="entsch" id="entschListe"></ul>
+      <p class="hint" id="lebenSatz" style="margin:12px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <label class="fld" for="wunsch">Dein Wunsch-Netto im Alter (pro Monat)</label>
+      <div class="big" id="wunschOut">2.000 €</div>
+      <input type="range" id="wunsch" min="1000" max="4000" step="50" value="2000">
+      <p class="hint" id="inflSatz" hidden></p>
+
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <span class="hint" id="szLabel">Rendite-Szenario für den Vorsorge-Topf</span>
+        <span class="seg" role="group" aria-labelledby="szLabel">
+          <button type="button" data-sz="0.03" aria-pressed="false">3 %</button>
+          <button type="button" data-sz="0.05" aria-pressed="true">5 %</button>
+          <button type="button" data-sz="0.07" aria-pressed="false">7 %</button>
+        </span>
+      </div>
+
+      <div class="wege">
+        <div class="weg">
+          <h3>Zu Fuß</h3>
+          <p class="hint" style="margin:0">Nur gesetzliche Rente</p>
+          <dl>
+            <div><dt>Rente netto (ca.)</dt><dd id="fNetto"></dd></div>
+            <div><dt>Aus eigenem Topf</dt><dd>0 €</dd></div>
+            <div><dt id="fLueckeL">Lücke im Monat</dt><dd id="fLuecke" class="gap"></dd></div>
+          </dl>
+        </div>
+        <div class="weg pferd">
+          <h3>Mit Pferd</h3>
+          <p class="hint" style="margin:0" id="pInfo"></p>
+          <dl>
+            <div><dt>Rente netto (ca.)</dt><dd id="pNetto"></dd></div>
+            <div><dt id="pTopfL">Aus eigenem Topf</dt><dd id="pTopf" class="zu"></dd></div>
+            <div><dt id="pLueckeL">Lücke im Monat</dt><dd id="pLuecke"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="hint" id="topfSatz"></p>
+
+      <details>
+        <summary>So ist gerechnet (Annahmen)</summary>
+        <ul>
+          <li>Rentenpunkte pro Jahr = Bruttojahresgehalt ÷ 51.944 € (Durchschnittsentgelt 2026). Ein Punkt bringt 42,52 € Rente im Monat (Rentenwert 2026). Gehalt und Werte bleiben im Spiel über die ganze Zeit gleich.</li>
+          <li>Kinderzeit: 3 Punkte je Kind (Kinder ab 1992). Die Zeiten musst du bei der Rentenversicherung beantragen (Formular V0800).</li>
+          <li>Spielregeln, vereinfacht: Teilzeit = halbe Punkte in dem Jahr, Kurzarbeit = 70 %, lange Krankheit = 80 %, ohne Job = keine Punkte. Schwere Krankheit ohne BU = 18 Monate ohne Punkte. Mit BU (Berufsunfähigkeitsversicherung) verlierst du im Spiel nichts: Die BU-Rente ersetzt dein Einkommen, deine Vorsorge kann weiterlaufen. Lebensspiel: Hochzeit, Urlaub, Auto, Heizung, Dach und Co. sind ausgedachte Beträge; ein „Ja“ senkt im Spiel so lange deine Sparrate für den Vorsorge-Topf, deine Rentenpunkte bleiben gleich. Zur BU: Das ist vereinfacht – eine BU zahlt eine Rente, sie sammelt keine Rentenpunkte für dich; ob und wie viel sie zahlt, steht in deinem Vertrag. In Wirklichkeit gibt es bei Krankengeld, Kurzarbeitergeld und Arbeitslosengeld reduzierte Punkte.</li>
+          <li>Jobangebote sind ausgedacht: +15 % bzw. +10 % Gehalt, die Probezeit geht im Spiel in 1 von 4 bzw. 1 von 3 Fällen schief. Das ist keine Statistik.</li>
+          <li>Inflation im Spiel: Jeder Preisschub macht alles 10 % teurer. Dein Wunsch-Netto wird damit hochgerechnet. In Wirklichkeit steigen die Preise jedes Jahr ein wenig – und über die Jahre steigen meist auch Löhne und Renten.</li>
+          <li>Netto = Brutto minus pauschal 20 % (Annahme: rund 12 % Kranken- und Pflegeversicherung plus Steuer). Dein echter Wert hängt von deiner Situation ab.</li>
+          <li>Vorsorge-Topf: gleichbleibende Sparrate, Szenario 3 %, 5 % oder 7 % pro Jahr. 7 % ist ein historischer Durchschnitt breit gestreuter Aktienanlagen, keine Garantie. Kurse schwanken, zeitweise auch stark ins Minus. Kosten, Steuern und Förderungen sind nicht eingerechnet.</li>
+          <li>Auszahlung des Topfes: gleichmäßig über 25 Jahre, ohne weitere Zinsen. Inflation ist nicht berücksichtigt.</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card">
+      <p class="botschaft">Sich allein etwas aufzubauen ist schwer – <em>mit dem richtigen Werkzeug geht es schneller.</em> Genau dafür bin ich da.</p>
+      <div class="row">
+        <a class="btn btn-gold" href="../#extras">Zurück zur App</a>
+        <a class="btn btn-ghost" href="rechner.html">Selbst rechnen</a>
+        <button class="btn-link" id="nochmal" type="button">Nochmal spielen</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- WERKZEUG-STATION -->
+<div class="overlay" id="station" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="stTitel">
+    <p class="eyebrow" id="stAlter">Werkzeug-Station · 30 Jahre</p>
+    <h2 id="stTitel" tabindex="-1">Zu Fuß weiter – oder aufs Pferd?</h2>
+    <p id="stText">Bisher sammelst du nur Rentenpunkte. Das Pferd ist deine <strong>eigene Vorsorge mit Förderungen und Zinseszins</strong>: Du legst jeden Monat etwas in einen zweiten Topf, und der wächst mit.</p>
+    <div id="stSpar">
+      <label class="fld" for="rate">Das lege ich monatlich zurück</label>
+      <div class="big" id="rateOut">150 €</div>
+      <input type="range" id="rate" min="25" max="500" step="25" value="150">
+      <p class="hint">Im Spiel wächst der Topf als Beispiel mit 5 % pro Jahr. Das ist ein Szenario, keine Zusage. Förderungen kommen im echten Leben noch dazu.</p>
+    </div>
+    <p class="hint" id="stHint" hidden></p>
+    <div class="row">
+      <button class="btn btn-gold" id="stPferd" type="button">Aufs Pferd steigen</button>
+      <button class="btn btn-ghost" id="stFuss" type="button">Zu Fuß weiter</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p>Vereinfachte Beispielrechnung, Stand 2026, keine Anlage-, Rechts- oder Steuerberatung im Einzelfall.</p>
+    <p>Deine Eingaben bleiben auf deinem Gerät. Es wird nichts übertragen. Gemerkt wird nur auf deinem Gerät, ob der Ton an ist.</p>
+  </div>
+</footer>
+
+<script>
+/*LOGIK-START*/
+/* Vorsorge-Logik – gemeinsame Rechenfunktionen für rentenpunkte-spiel.html und vorsorge-rechner.html.
+   Quelle der Werte: wissensbasis/01_Gesetzliche_Rente_V0800.md, Recht/R1 (Stand 2026).
+   Diese Datei ist die Quelle; sie ist in beide HTML-Seiten eingebettet (node vorsorge-test.js --sync). */
+(function (root) {
+  'use strict';
+
+  var WERTE = {
+    stand: 2026,
+    rentenwert: 42.52,            // € je Entgeltpunkt und Monat (01, Kennzahlen 2026)
+    durchschnittsentgelt: 51944,  // € brutto/Jahr = 1 Punkt (01, R1)
+    bbgJahr: 101400,              // Beitragsbemessungsgrenze RV (01, R1) – mehr zählt nicht
+    regelalter: 67,
+    abschlagMonat: 0.003,         // −0,3 % je Monat früher (01)
+    abschlagMax: 0.144,           // höchstens −14,4 % (01)
+    zuschlagMonat: 0.005,         // +0,5 % je Monat später (01)
+    punkteJeKind: 3,              // Kindererziehungszeit, Kinder ab 1992 (01, V0800)
+    punkteJeKindVor1992: 2.5,     // Kinder vor 1992 laut Schulung (01) – Prüfhinweis GRV-2 (Mütterrente III)
+    wunschAnteil: 0.80,           // Wunschrente = 80 % vom heutigen Netto (Tommy 18.11.2026, wie DIF)
+    abzugFoerderrente: 0.08,      // Annahme: Riester/AVD-Rente nur Steuer, keine KV/PV in der KVdR (02)
+    riester: { grund: 175, kindVor2008: 185, kindAb2008: 300, einsteiger: 200, sockel: 60, quote: 0.04, hoechst: 2100 },   // 02, Stand 2026
+    avd: { mindest: 120, grenze: 1800, kind: 300, einsteiger: 200, gering: 175, geringBis: 26250 },                          // 02, ab 2027 – Prüfhinweis RIE-1
+    kindergeldBis: 25,            // Kinderzulage, solange Kindergeld (max. bis 25) (02)
+    sozialabgabenRente: 0.1215,   // Faustwert KV/PV in der Rente (01)
+    abzugPauschal: 0.20,          // Annahme: 12,15 % KV/PV + rund 8 % Steuer
+    entnahmeJahre: 25,            // Annahme
+    szenarien: [0.03, 0.05, 0.07] // Szenarien, keine Zusage (99_Pruefhinweise INV-1)
+  };
+
+  function zahl(x, ersatz) {
+    x = Number(x);
+    return isFinite(x) ? x : (ersatz || 0);
+  }
+
+  /* Punkte für ein Jahr: Bruttojahresgehalt ÷ Durchschnittsentgelt, gedeckelt bei der BBG.
+     faktor: Anteil des Jahres, der zählt (Teilzeit 0,5 usw.). */
+  function punkteProJahr(bruttoJahr, faktor) {
+    var f = faktor == null ? 1 : zahl(faktor, 1);
+    var b = Math.min(Math.max(zahl(bruttoJahr) * f, 0), WERTE.bbgJahr);
+    return b / WERTE.durchschnittsentgelt;
+  }
+
+  function renteAusPunkten(punkte) {
+    return zahl(punkte) * WERTE.rentenwert;
+  }
+
+  /* Zugangsfaktor: Abschlag bei früherem, Zuschlag bei späterem Rentenbeginn. */
+  function zugangsfaktor(rentenalter) {
+    var m = Math.round((zahl(rentenalter, WERTE.regelalter) - WERTE.regelalter) * 12);
+    if (m < 0) return 1 - Math.min(WERTE.abschlagMax, -m * WERTE.abschlagMonat);
+    return 1 + m * WERTE.zuschlagMonat;
+  }
+
+  /* Schätzung der gesetzlichen Rente über Punkte (gleiches Gehaltsniveau über das ganze Berufsleben). */
+  function schaetzeRente(o) {
+    var jahre = Math.max(0, zahl(o.rentenalter, WERTE.regelalter) - zahl(o.berufsstart, 25));
+    var jePunkt = punkteProJahr(zahl(o.bruttoMonat) * 12);
+    var kinder = Math.max(0, Math.round(zahl(o.kinder)));
+    var punkte = jahre * jePunkt + kinder * WERTE.punkteJeKind;
+    var zf = zugangsfaktor(o.rentenalter);
+    return { jahre: jahre, punkteProJahr: jePunkt, kinderPunkte: kinder * WERTE.punkteJeKind,
+             punkte: punkte, zugangsfaktor: zf, brutto: renteAusPunkten(punkte) * zf };
+  }
+
+  /* Berufsleben im Spiel: Liste der Jahre mit Bruttojahresgehalt und Faktor, dazu Kinder. */
+  function berufsleben(o) {
+    var punkte = 0, i, j;
+    var jahre = o.jahre || [];
+    for (i = 0; i < jahre.length; i++) {
+      j = jahre[i];
+      punkte += punkteProJahr(j.brutto, j.faktor);
+    }
+    var kinder = Math.max(0, Math.round(zahl(o.kinder)));
+    var kp = kinder * WERTE.punkteJeKind;
+    return { arbeitsPunkte: punkte, kinderPunkte: kp, punkte: punkte + kp,
+             brutto: renteAusPunkten(punkte + kp) };
+  }
+
+  function netto(brutto, abzug) {
+    var a = abzug == null ? WERTE.abzugPauschal : Math.min(Math.max(zahl(abzug), 0), 1);
+    return zahl(brutto) * (1 - a);
+  }
+
+  function luecke(wunschNetto, renteNetto) {
+    return Math.max(0, zahl(wunschNetto) - zahl(renteNetto));
+  }
+
+  /* Vereinfachte Entnahme: gleichmäßig über n Jahre, ohne Zinsen in der Rentenphase. */
+  function kapitalbedarf(lueckeMonat, jahre) {
+    return zahl(lueckeMonat) * 12 * zahl(jahre, WERTE.entnahmeJahre);
+  }
+
+  function monatAusKapital(kapital, jahre) {
+    var n = zahl(jahre, WERTE.entnahmeJahre) * 12;
+    return n > 0 ? zahl(kapital) / n : 0;
+  }
+
+  /* Kapitalverlauf. Monatliche Verzinsung mit rendite ÷ 12, Sparrate am Monatsende.
+     entnahmen: [{inJahren, betrag, name}] – wird am Anfang des jeweiligen Jahres entnommen,
+     anteilig aus Einzahlungen und Erträgen, höchstens das vorhandene Kapital. */
+  function simuliere(o) {
+    var alter = Math.round(zahl(o.alter));
+    var n = Math.max(0, Math.round(zahl(o.rentenalter)) - alter);
+    var rate = Math.max(0, zahl(o.rate));
+    var i = zahl(o.rendite) / 12;
+    var E = Math.max(0, zahl(o.start)), Z = 0;
+    var eingezahlt = E, entnommen = 0, fehl = 0;
+    var liste = (o.entnahmen || []).map(function (e) {
+      return { inJahren: Math.round(zahl(e.inJahren)), betrag: Math.max(0, zahl(e.betrag)), name: e.name || '' };
+    });
+    var reihe = [], marken = [], ignoriert = [], k, m, e, x, tot, vor, vorE;
+    for (m = 0; m < liste.length; m++) {
+      if (liste[m].betrag > 0 && (liste[m].inJahren < 0 || liste[m].inJahren >= n)) ignoriert.push(liste[m]);
+    }
+    for (k = 0; k <= n; k++) {
+      vor = E + Z; vorE = E;
+      if (k < n) {
+        for (m = 0; m < liste.length; m++) {
+          e = liste[m];
+          if (e.inJahren !== k || e.betrag <= 0) continue;
+          tot = E + Z;
+          x = Math.min(e.betrag, tot);
+          if (tot > 0) { E -= x * E / tot; Z -= x * Z / tot; }
+          entnommen += x;
+          fehl += e.betrag - x;
+          marken.push({ alter: alter + k, name: e.name, betrag: e.betrag, gezahlt: x, fehl: e.betrag - x });
+        }
+      }
+      reihe.push({ alter: alter + k, kapital: vor, einzahlungVor: vorE, nach: E + Z, einzahlung: E, ertrag: Z });
+      if (k < n) {
+        for (m = 0; m < 12; m++) {
+          Z += (E + Z) * i;
+          E += rate;
+          eingezahlt += rate;
+        }
+      }
+    }
+    return { reihe: reihe, marken: marken, ignoriert: ignoriert, jahre: n,
+             endkapital: E + Z, endEinzahlung: E, endErtrag: Z,
+             eingezahlt: eingezahlt, entnommen: entnommen, fehlbetrag: fehl };
+  }
+
+  /* Welche Sparrate braucht es, damit das Endkapital das Ziel erreicht? (Suche per Halbierung) */
+  function noetigeSparrate(o, ziel) {
+    ziel = zahl(ziel);
+    function end(r) {
+      return simuliere({ alter: o.alter, rentenalter: o.rentenalter, start: o.start, rate: r,
+                         rendite: o.rendite, entnahmen: o.entnahmen }).endkapital;
+    }
+    if (Math.round(zahl(o.rentenalter)) - Math.round(zahl(o.alter)) <= 0) return ziel <= zahl(o.start) ? 0 : Infinity;
+    if (end(0) >= ziel) return 0;
+    var lo = 0, hi = 100, s;
+    while (end(hi) < ziel) { hi *= 2; if (hi > 1e7) return Infinity; }
+    for (s = 0; s < 60; s++) {
+      var mid = (lo + hi) / 2;
+      if (end(mid) >= ziel) hi = mid; else lo = mid;
+    }
+    return hi;
+  }
+
+  /* ---------- ETF-Police: Kosten und Steuern (Annahmen, Stand 2026) ----------
+     Kosten: wissensbasis/12 (Alpha 2,5 % der Beitragssumme auf 5 Jahre), Steuer: wissensbasis/05
+     (Halbeinkünfte ab 62 und 12 Jahren, 15 % Teilfreistellung). Sätze der Abgeltungsteuer und
+     Kirchensteuer je Bundesland: allgemeines Wissen, nicht aus den Schulungen – bitte prüfen. */
+  var POLICE = {
+    rendite: 0.08,             // Annahme p. a., keine Zusage (historisch rund 7 %)
+    alphaSatz: 0.025,          // Abschlusskosten: 2,5 % der Beitragssumme
+    alphaMonate: 60,           // verteilt auf die ersten 5 Jahre
+    // Kosten nach Beispielantrag: AXA JustInvest ALVF1-3-2025, Vertragsinfo 11/2026 (nicht aus den Schulungen).
+    // Sie fallen bei JEDER Einzahlung an (Beitrag, VL, „schon vorhanden“, Zuzahlung); Gamma und TER laufen auf das ganze Vermögen.
+    beta: 0.0846,              // 101,52 € je 1.200 € Jahresbeitrag = 8,46 % von jedem Beitrag, ganze Beitragszeit
+    gamma: 0.002496,           // 2,08 € im Monat je 10.000 € Fondsvermögen = 0,2496 % p. a. (ohne Überschuss gerechnet; mit Überschuss aktuell 1,25 €, nicht garantiert)
+    fondskosten: 0.0008,       // Fondskosten (TER) 0,08 % p. a. für den gewählten Mix
+    // Einmalbeträge („schon vorhanden“ und Zuzahlungen): Kosten sofort bei der Einzahlung
+    einmalAlpha: 0.025,        // 2,5 % Abschluss- und Vertriebskosten
+    einmalBeta: 0.035,         // 3,5 % Verwaltungskosten
+    tabelleBis: 95,            // so weit läuft die Tabelle im Rechner
+    teilfreistellung: 0.15,    // 15 % der Erträge bleiben steuerfrei
+    halbAbAlter: 62, halbAbJahren: 12,
+    steuersatz: 0.30,          // Annahme: persönlicher Steuersatz bei Auszahlung
+    kapest: 0.25, soli: 0.055,
+    kist8: ['BW', 'BY'],       // 8 % Kirchensteuer, alle anderen Länder 9 %
+    bisMitImmobilie: 85, bisOhneImmobilie: 67,
+    markenSchritt: 100000
+  };
+
+  function oder(x, standard) {
+    return x == null || x === '' || !isFinite(Number(x)) ? standard : Number(x);
+  }
+
+  /* Kirchensteuersatz: 8 % in Bayern und Baden-Württemberg, sonst 9 %; ohne Mitgliedschaft 0. */
+  function kirchensteuersatz(land, mitglied) {
+    if (!mitglied) return 0;
+    return POLICE.kist8.indexOf(String(land || '').toUpperCase()) >= 0 ? 0.08 : 0.09;
+  }
+
+  /* Abgeltungsteuer mit Soli und Kirchensteuer. Mit Kirchensteuer sinkt die Kapitalertragsteuer
+     auf 25 % ÷ (1 + 0,25 × KiSt-Satz). Ergebnis: 26,375 % / 27,82 % / 27,99 %. */
+  function abgeltungssatz(kist) {
+    kist = Math.max(0, zahl(kist));
+    var k = POLICE.kapest / (1 + POLICE.kapest * kist);
+    return { kapest: k, soli: k * POLICE.soli, kist: k * kist, gesamt: k * (1 + POLICE.soli + kist) };
+  }
+
+  /* Bis zu welchem Alter gespart werden kann: mit eigener Immobilie (im Alter mietfrei) bis 85,
+     sonst bis zum Rentenbeginn, höchstens 67. Annahme dieser Seite. */
+  function policeBisMax(immobilie, rentenalter) {
+    if (immobilie) return POLICE.bisMitImmobilie;
+    return Math.min(POLICE.bisOhneImmobilie, Math.round(oder(rentenalter, POLICE.bisOhneImmobilie)));
+  }
+
+  /* Steuer, wenn das Guthaben auf einmal ausgezahlt wird.
+     Ab 12 Jahren Laufzeit UND Alter 62: Halbeinkünfte = Ertrag × 85 % × 50 % × persönlicher Satz (+ KiSt).
+     Sonst: Ertrag × 85 % × Abgeltungsteuer inkl. Soli (+ KiSt). */
+  function policeSteuer(o) {
+    var ertrag = Math.max(0, zahl(o.ertrag));
+    var kist = Math.max(0, zahl(o.kist));
+    var nachTf = ertrag * (1 - POLICE.teilfreistellung);
+    var halb = zahl(o.laufzeit) >= POLICE.halbAbJahren && zahl(o.alter) >= POLICE.halbAbAlter;
+    var satz, basis;
+    if (halb) {
+      basis = nachTf * 0.5;
+      satz = Math.min(1, Math.max(0, oder(o.steuersatz, POLICE.steuersatz))) * (1 + kist);
+    } else {
+      basis = nachTf;
+      satz = abgeltungssatz(kist).gesamt;
+    }
+    return { art: halb ? 'halb' : 'abgeltung', ertrag: ertrag, basis: basis, satz: satz, steuer: basis * satz };
+  }
+
+  /* Rendite nach Kosten (interner Zinsfuß p. a., monatlich verzinst): der Zins, bei dem dieselben
+     Monatsbeiträge ohne jede Kosten genau das Endguthaben ergeben. Effektivkosten = Rendite − dieser Wert. */
+  function renditeNachKosten(f, endguthaben) {
+    var ziel = zahl(endguthaben);
+    if (!(f.jahre > 0) || !(f.rate > 0 || f.start > 0)) return 0;
+    var spar = f.sparjahre == null ? f.jahre : f.sparjahre;
+    function ende(j) { // dieselben Zahlungen ohne jede Kosten
+      var G = f.start, k, m, r;
+      for (k = 0; k < f.jahre; k++) {
+        G = Math.max(0, G + zahl(f.extras[k + 1]));
+        r = f.raten ? zahl(f.raten[k]) : (k < spar ? f.rate : 0); // mit Dynamik: Beitrag des jeweiligen Jahres
+        for (m = 0; m < 12; m++) G = G * (1 + j) + r;
+      }
+      return G;
+    }
+    var lo = -0.05, hi = 0.05, s, mid;
+    if (ende(lo) >= ziel) return lo * 12;
+    if (ende(hi) <= ziel) return hi * 12;
+    for (s = 0; s < 80; s++) { mid = (lo + hi) / 2; if (ende(mid) < ziel) lo = mid; else hi = mid; }
+    return (lo + hi) / 2 * 12;
+  }
+
+  /* Monatsbeitrag: eigener Beitrag plus vermögenswirksame Leistungen (VL), wenn angehakt. */
+  function monatsbeitrag(beitrag, vlAn, vl) {
+    return Math.max(0, zahl(beitrag)) + (vlAn ? Math.max(0, zahl(vl)) : 0);
+  }
+
+  /* Verlauf einer ETF-Police Jahr für Jahr. Monatlich: Guthaben verzinsen (Rendite ÷ 12),
+     Gamma und Fondskosten vom Guthaben abziehen (ganze Laufzeit), dann Beitrag minus Beta (ganze Laufzeit) und Alpha (Jahr 1–5) gutschreiben.
+     Jede Zeile enthält auch „netto, wenn du jetzt auszahlst“.
+     start: schon vorhandenes Geld; extras: { Jahr: Betrag } für Zuzahlungen (+) und Entnahmen (−) – beide Einzahlungen tragen
+     sofort die Einmalkosten (einmalAlpha + einmalBeta). renditen: { Jahr: Jahressatz } gilt nur für dieses eine Jahr.
+     bisAlter = Sparende, endAlter = Ende der Tabelle (danach ohne Beitrag, Gamma und Fondskosten laufen weiter).
+     dynamik: Beitragsdynamik p. a. (z. B. 0.05) – ab dem 2. Jahr steigt der Monatsbeitrag um diesen Satz auf den Vorjahresbeitrag,
+     nur bis zum Sparende. Jede Erhöhung trägt eigenes Alpha (2,5 % × Erhöhung × 12 × restliche Sparjahre, verteilt auf
+     die nächsten 60 Monate, höchstens bis zum Sparende); Beta gilt auf den jeweils aktuellen Beitrag (AXA-Antrag).
+     fest: fester Teil des Monatsbeitrags, der bei der Dynamik NICHT mitsteigt (VL – der Arbeitgeber zahlt einen festen Betrag). */
+  function simulierePolice(o) {
+    var alter = Math.round(zahl(o.alter));
+    var n = Math.max(0, Math.round(zahl(o.bisAlter)) - alter);                 // Sparjahre (bis zum Sparende)
+    var N = Math.max(n, Math.round(oder(o.endAlter, alter + n)) - alter);      // Jahre in der Tabelle (danach ohne Beitrag)
+    var rate = Math.max(0, zahl(o.rate));
+    var jahresrendite = oder(o.rendite, POLICE.rendite), renditen = o.renditen || {}, jr, i;
+    var alphaSatz = Math.max(0, oder(o.alphaSatz, POLICE.alphaSatz));
+    var beta = Math.max(0, oder(o.beta, POLICE.beta));
+    var gamma = Math.max(0, oder(o.gamma, POLICE.gamma));
+    var fonds = Math.max(0, oder(o.fondskosten, POLICE.fondskosten));
+    var einmalSatz = Math.min(1, Math.max(0, oder(o.einmalAlpha, POLICE.einmalAlpha)) + Math.max(0, oder(o.einmalBeta, POLICE.einmalBeta)));
+    var kist = Math.max(0, zahl(o.kist));
+    var dyn = Math.max(0, zahl(o.dynamik));
+    var fest = Math.min(rate, Math.max(0, zahl(o.fest))), dynTeil = rate - fest; // VL bleiben fest, nur der Eigenbeitrag steigt
+    var beitragssumme = 0, fJahr = 1, rJahr = rate, delta, rest, mon, aE, raten = [];
+    var alphaMonate = Math.min(POLICE.alphaMonate, n * 12);
+    var alphaGesamt = alphaSatz * rate * 12 * n;
+    var alphaMonat = alphaMonate > 0 ? alphaGesamt / alphaMonate : 0;
+    var tranchen = alphaMonate > 0 ? [{ von: 0, bis: alphaMonate, monat: alphaMonat, erhoehung: 0, alpha: alphaGesamt, jahr: 1 }] : [];
+    var start = Math.max(0, zahl(o.start)), extras = o.extras || {};
+    var kosten = { alpha: 0, beta: 0, gamma: 0, fonds: 0, einmal: start * einmalSatz };
+    // „Schon vorhanden“ trägt sofort die Einmalkosten (Alpha + Beta auf den Einmalbetrag)
+    var G = start - kosten.einmal, eingezahlt = start, m = 0, k, mm, x, r, st, zeile, stufe, hoechste = 0;
+    var fach, hoechstesFach = 1, jahrEin = 0, jahrBeitrag = 0, extra = 0, renditeJahr = jahresrendite, rend, st50, hoechste50 = 0;
+    var reihe = [], marken = [], vielfache = [], stufen = [], haelfte = null, halbStart = null;
+    for (k = 0; k <= N; k++) {
+      st = policeSteuer({ ertrag: G - eingezahlt, laufzeit: k, alter: alter + k, steuersatz: o.steuersatz, kist: kist });
+      zeile = { jahr: k, alter: alter + k, eingezahlt: eingezahlt, guthaben: G, ertrag: st.ertrag, gewinn: G - eingezahlt,
+                anteil: G > 0 ? st.ertrag / G : 0, steuerArt: st.art, steuersatz: st.satz, steuer: st.steuer,
+                netto: G - st.steuer, marke: 0, haelfte: false, halbStart: false,
+                jahrEin: jahrEin, jahrBeitrag: jahrBeitrag, extra: extra, renditeJahr: renditeJahr, sparphase: k <= n,
+                fach: 0, rendite: 0, stufe50: 0, faktor: k > 0 && k <= n ? fJahr : 0 };
+      // 100.000er-Marke: richtet sich nach dem Gesamtwert (Guthaben am Jahresende inklusive allem)
+      stufe = Math.floor((G + 1e-6) / POLICE.markenSchritt);
+      if (stufe > hoechste) {
+        hoechste = stufe;
+        zeile.marke = stufe * POLICE.markenSchritt;
+        marken.push({ jahr: k, alter: alter + k, marke: zeile.marke, guthaben: G });
+      }
+      if (!haelfte && eingezahlt > 0 && st.ertrag >= eingezahlt) { zeile.haelfte = true; haelfte = zeile; }
+      if (!halbStart && st.art === 'halb') { zeile.halbStart = true; halbStart = zeile; }
+      fach = eingezahlt > 0 ? Math.floor(G / eingezahlt + 1e-9) : 1; // 2 = verdoppelt, 3 = verdreifacht ...
+      if (fach > hoechstesFach) { hoechstesFach = fach; zeile.fach = fach; vielfache.push({ jahr: k, alter: alter + k, fach: fach, guthaben: G }); }
+      // Gewinn in % der bis dahin selbst eingezahlten Summe; neue 50er-Stufe (50, 100, 150 ...) merken
+      rend = eingezahlt > 0 ? (G - eingezahlt) / eingezahlt : 0;
+      zeile.rendite = rend;
+      st50 = Math.floor(rend / 0.5 + 1e-9);
+      if (st50 > hoechste50) { hoechste50 = st50; zeile.stufe50 = st50 * 50; stufen.push({ jahr: k, alter: alter + k, stufe: st50 * 50, rendite: rend, guthaben: G }); }
+      reihe.push(zeile);
+      if (k < N) {
+        // Zuzahlung (+) oder Entnahme (−) am Anfang des Jahres k + 1. Zuzahlung: Einmalkosten sofort. Entnahme: kostenfrei, höchstens das Guthaben.
+        extra = zahl(extras[k + 1]);
+        if (extra < 0) extra = -Math.min(-extra, G);
+        if (extra > 0) { x = extra * einmalSatz; kosten.einmal += x; G += extra - x; } else G += extra;
+        eingezahlt = Math.max(0, eingezahlt + extra);
+        if (k < n && k > 0 && dyn > 0 && dynTeil > 0) {
+          // Dynamik: Erhöhung auf den Vorjahresbeitrag, mit eigenem Alpha auf die restlichen Sparjahre
+          delta = (rJahr - fest) * dyn; fJahr *= 1 + dyn; rJahr = fest + dynTeil * fJahr;
+          rest = n - k; mon = Math.min(POLICE.alphaMonate, rest * 12); aE = alphaSatz * delta * 12 * rest;
+          alphaGesamt += aE;
+          tranchen.push({ von: m, bis: m + mon, monat: aE / mon, erhoehung: delta, alpha: aE, jahr: k + 1 });
+        }
+        r = k < n ? rJahr : 0;                      // nach dem Sparende kein Beitrag mehr (und keine Erhöhung)
+        beitragssumme += r * 12;
+        raten.push(r);
+        jahrBeitrag = r * 12;
+        jahrEin = jahrBeitrag + extra;
+        // Rendite dieses Jahres: eigener Eintrag gilt nur für dieses eine Jahr, sonst der Standardsatz
+        jr = renditen[k + 1];
+        renditeJahr = jr == null || jr === '' || !isFinite(Number(jr)) ? jahresrendite : Number(jr);
+        i = renditeJahr / 12;
+        for (mm = 0; mm < 12; mm++, m++) {
+          G = Math.max(0, G + G * i);
+          x = G * gamma / 12; kosten.gamma += x; G -= x;
+          x = G * fonds / 12; kosten.fonds += x; G -= x;
+          if (r > 0) {
+            x = r * (1 - beta); kosten.beta += r * beta;
+            for (var ti = 0; ti < tranchen.length; ti++) if (m >= tranchen[ti].von && m < tranchen[ti].bis) { x -= tranchen[ti].monat; kosten.alpha += tranchen[ti].monat; }
+            G = Math.max(0, G + x);
+            eingezahlt += r;
+          }
+        }
+      }
+    }
+    kosten.summe = kosten.alpha + kosten.beta + kosten.gamma + kosten.fonds + kosten.einmal;
+    var ende = reihe[reihe.length - 1], se = reihe[n];
+    var netto = renditeNachKosten({ rate: rate, raten: raten, jahre: N, sparjahre: n, start: start, extras: reihe.map(function (z) { return z.extra; }) }, G);
+    return { reihe: reihe, marken: marken, haelfte: haelfte, halbStart: halbStart, jahre: n, jahreGesamt: N,
+             renditeNachKosten: netto, effektivkosten: N > 0 && (rate > 0 || start > 0) ? Math.max(0, jahresrendite - netto) : 0,
+             start: start, vielfache: vielfache, stufen: stufen,
+             sparende: { alter: se.alter, guthaben: se.guthaben, eingezahlt: se.eingezahlt, gewinn: se.gewinn },
+             beitragssumme: beitragssumme, alphaGesamt: alphaGesamt, alphaMonat: alphaMonat, alphaTranchen: tranchen, dynamik: dyn, kosten: kosten,
+             eingezahlt: eingezahlt, endguthaben: G, endErtrag: ende.ertrag, endSteuer: ende.steuer,
+             endNetto: ende.netto, endArt: ende.steuerArt };
+  }
+
+  function euro(x, stellen) {
+    var d = stellen == null ? 0 : stellen;
+    if (!isFinite(x)) return '–';
+    return Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+  }
+
+  function zahlDe(x, stellen) {
+    var d = stellen == null ? 0 : stellen;
+    return Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* Zulagen-Rente Riester bzw. AVD ohne Rendite (Tommy 18.11.2026): Eigenbeitrag + Zulagen je Jahr
+     bis zum Rentenalter aufsummieren, dazu ein vorhandenes Guthaben.
+     o: { art: 'riester'|'avd', alter, rentenalter, bruttoJahr, kinder: [Geburtsjahre], jahr (heute),
+          eigenJahr (nur AVD, optional; sonst 4 % vom Brutto, 120 bis 1.800 €), guthaben } */
+  function zulagenRente(o) {
+    var art = o.art === 'avd' ? 'avd' : 'riester';
+    var alter = Math.round(zahl(o.alter)), ra = Math.round(zahl(o.rentenalter, WERTE.regelalter));
+    var jahr0 = Math.round(zahl(o.jahr, WERTE.stand)), brutto = Math.max(0, zahl(o.bruttoJahr));
+    var kinder = (o.kinder || []).map(function (k) { return Math.round(zahl(k)); });
+    var R = WERTE.riester, V = WERTE.avd, reihe = [], summeEigen = 0, summeZulage = 0, i;
+    for (i = 0; alter + i < ra; i++) {
+      var j = jahr0 + i, a = alter + i, grund, kz = 0, eigen, bonus = 0;
+      if (art === 'avd' && j < 2027) continue;   // AVD erst ab 01.01.2027 (02)
+      var kids = kinder.filter(function (g) { return j >= g && j - g < WERTE.kindergeldBis; });
+      if (art === 'riester') {
+        kids.forEach(function (g) { kz += g < 2008 ? R.kindVor2008 : R.kindAb2008; });
+        grund = R.grund;
+        if (!reihe.length && a < 25) bonus = R.einsteiger;
+        var zul = grund + kz + bonus;
+        eigen = Math.max(R.sockel, Math.min(R.hoechst, R.quote * brutto) - zul);
+      } else {
+        eigen = o.eigenJahr != null ? Math.max(0, zahl(o.eigenJahr)) : Math.min(V.grenze, Math.max(V.mindest, 0.04 * brutto));
+        var e = Math.min(eigen, V.grenze);
+        grund = 0.5 * Math.min(e, 360) + 0.25 * Math.max(0, e - 360);
+        if (eigen < V.mindest) grund = 0;
+        kz = eigen >= V.mindest ? kids.length * Math.min(V.kind, e) : 0;
+        if (!reihe.length && a < 25) bonus = V.einsteiger;
+        if (brutto > 0 && brutto <= V.geringBis && eigen >= V.mindest) bonus += V.gering;
+      }
+      var zulage = grund + kz + bonus;
+      summeEigen += eigen; summeZulage += zulage;
+      reihe.push({ jahr: j, alter: a, eigen: eigen, grund: grund, kinder: kz, bonus: bonus, zulage: zulage });
+    }
+    var guthaben = Math.max(0, zahl(o.guthaben));
+    return { art: art, jahre: reihe.length, reihe: reihe, eigen: summeEigen, zulagen: summeZulage,
+             guthaben: guthaben, kapital: guthaben + summeEigen + summeZulage,
+             eigenErstesJahr: reihe.length ? reihe[0].eigen : 0, zulageErstesJahr: reihe.length ? reihe[0].zulage : 0 };
+  }
+
+  /* Rentenlücke wie in der Beraterwelt (Tommy 18.11.2026): drei Säulen
+     1) 100 % heutiges Netto  2) Wunschrente = 80 % davon
+     3) Nettorente, wenn man heute in Rente ginge – heutiges Brutto, durchgehend ab 25 eingezahlt,
+        + Kindererziehungszeiten (Haken) + Riester/AVD ohne Rendite (Haken).  Lücke = 2) − 3).
+     o: { nettoMonat, bruttoMonat, alter, rentenalter, berufsstart, wunschAnteil, abzug, kinder: [Geburtsjahre],
+          kez: bool, foerderung: null | { art, guthaben, eigenJahr }, bisAlter (Kapital bis, Standard 95), jahr } */
+  function rentenluecke(o) {
+    var ra = zahl(o.rentenalter, WERTE.regelalter), kinder = o.kinder || [];
+    var wunschAnteil = o.wunschAnteil == null ? WERTE.wunschAnteil : zahl(o.wunschAnteil);
+    var netto0 = Math.max(0, zahl(o.nettoMonat));
+    var sch = schaetzeRente({ bruttoMonat: o.bruttoMonat, berufsstart: o.berufsstart == null ? 25 : o.berufsstart, rentenalter: ra, kinder: 0 });
+    var grvNetto = netto(sch.brutto, o.abzug);
+    var kezPunkte = 0;
+    if (o.kez) kinder.forEach(function (g) { kezPunkte += zahl(g) < 1992 ? WERTE.punkteJeKindVor1992 : WERTE.punkteJeKind; });
+    var kezNetto = netto(renteAusPunkten(kezPunkte) * sch.zugangsfaktor, o.abzug);
+    var bisAlter = zahl(o.bisAlter, 95), entnahme = Math.max(1, bisAlter - ra);
+    var zr = null, zrNetto = 0;
+    if (o.foerderung && o.foerderung.art) {
+      zr = zulagenRente({ art: o.foerderung.art, alter: o.alter, rentenalter: ra, bruttoJahr: zahl(o.bruttoMonat) * 12,
+                          kinder: kinder, jahr: o.jahr, eigenJahr: o.foerderung.eigenJahr, guthaben: o.foerderung.guthaben });
+      zrNetto = monatAusKapital(zr.kapital, entnahme) * (1 - WERTE.abzugFoerderrente);
+    }
+    var wunsch = netto0 * wunschAnteil, rente = grvNetto + kezNetto + zrNetto, l = luecke(wunsch, rente);
+    return { netto: netto0, wunsch: wunsch, wunschAnteil: wunschAnteil, grv: grvNetto, grvBrutto: sch.brutto,
+             grvPunkte: sch.punkte, kezPunkte: kezPunkte, kez: kezNetto, foerderung: zr, foerderRente: zrNetto,
+             rente: rente, luecke: l, entnahmeJahre: entnahme, bisAlter: bisAlter, kapitalbedarf: l * 12 * entnahme,
+             quote: netto0 > 0 ? rente / netto0 : 0 };
+  }
+
+  var api = { WERTE: WERTE, punkteProJahr: punkteProJahr, renteAusPunkten: renteAusPunkten,
+              zugangsfaktor: zugangsfaktor, schaetzeRente: schaetzeRente, berufsleben: berufsleben,
+              netto: netto, luecke: luecke, kapitalbedarf: kapitalbedarf, monatAusKapital: monatAusKapital,
+              simuliere: simuliere, noetigeSparrate: noetigeSparrate, euro: euro, zahlDe: zahlDe,
+              POLICE: POLICE, kirchensteuersatz: kirchensteuersatz, abgeltungssatz: abgeltungssatz,
+              policeBisMax: policeBisMax, policeSteuer: policeSteuer, simulierePolice: simulierePolice,
+              monatsbeitrag: monatsbeitrag, zulagenRente: zulagenRente, rentenluecke: rentenluecke };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.VorsorgeLogik = api;
+})(typeof window !== 'undefined' ? window : this);
+/*LOGIK-ENDE*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var L = window.VorsorgeLogik, W = L.WERTE;
+  var $ = function (id) { return document.getElementById(id); };
+  var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var START = 25, ENDE = 67, SPIEL_RENDITE = 0.05, BEISPIEL_RATE = 150, BEISPIEL_AB = 30;
+  var PREISSCHUB = 0.10, KRANK_STOPP = 3.4, BU_STOPP = 1.3, KRANK_JAHRE = 1.5;
+  var SPRUNG_WEITE = 0.5, SPRUNG_ANLAUF = 1.2; // in Lebensjahren: so weit trägt ein Sprung, so lange dauert der Anlauf danach
+  var FARBE = { navy: '#0b1830', navy2: '#13284d', gold: '#c9a24a', gold2: '#ecd391', text: '#eef2f8', muted: '#9fb0c8', ok: '#4fc38a', bad: '#ef6b5b', infl: '#f0a04b' };
+  var TYPEN = {
+    teilzeit: { gut: false, text: 'Teilzeit', faktor: 0.5, msg: 'Teilzeit: Dieses Jahr gibt es nur halbe Punkte.' },
+    kurz:     { gut: false, text: 'Kurzarbeit', faktor: 0.7, msg: 'Kurzarbeit: Dieses Jahr zählt nur zu 70 %.' },
+    krank:    { gut: false, text: 'Lange krank', faktor: 0.8, msg: 'Lange krank: Dieses Jahr zählt nur zu 80 %.' },
+    ohnejob:  { gut: false, text: 'Ohne Job', faktor: 0, msg: 'Ohne Job: Dieses Jahr bringt keine Punkte.' },
+    kind:     { gut: true, text: 'Kinderzeit +3', msg: 'Kinderzeit: +3 Rentenpunkte. Im echten Leben per Antrag V0800 sichern.' },
+    plus:     { gut: true, text: 'Weiterbildung', msg: 'Weiterbildung: Dein Gehalt steigt um 5 %.' }
+  };
+
+  var cv = $('feld'), cx = cv.getContext('2d');
+  var breite = 0, hoehe = 0, dpr = 1;
+  var s = null, raf = 0, letzte = 0, pausiert = false, szenario = 0.05, ergebnis = null;
+
+  /* ---------- Ton: Musik und Effekte, im Browser erzeugt (WebAudio, keine Dateien) ---------- */
+  var ton = { an: true, ctx: null, master: null, rausch: null, timer: 0, schritt: 0, naechste: 0, rufe: {}, rufZeit: -9, jubel: 0 };
+  /* Kurze Rufe (Stimme per ElevenLabs erzeugt, als MP3 eingebettet – keine externen Dateien) */
+  var RUFE = {"hey":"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","hurra":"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","ja":"SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/83DAAAAAAAAAAAAASW5mbwAAAA8AAAAtAAATFAAODhQUGRkfHyQkJCoqLy81NTo6QEBARUVLS1BQVlZWW1thYWZmbGxxcXF3d3x8goKHh4eMjJKSl5ednaKioqiora2zs7i4uL6+w8PJyc7O1NTU2dnf3+Tk6urq7+/19fr6//8AAAAATGF2ZgAAAAAAAAAAAAAAAAAAAAAAJAKIAAAAAAAAExQMq5PCAAAAAAAAAAAAAAAAAP/zQMQADcAGMn9BEAAAA1EaFu9kVoHKBgQA+D96wfB8PwfPz9Z/AAIfggD4Pg+B//85EAIf8Ez/8v//B//8oCHB8HwfBEGDBCCDP4EA2WHVE13NxWgIvQkNE7/gEBEEn6n/+Yx//5GP//NCxCQdm8p9lZBQAd//9yBnQx//vXmGuPFJBurDTu1XJGorT0kg/cljcVBYsPx1SUkcKUgA4TD/3/+WMJkMMJBbeYZV4zESMBHG5MIcRQ+JCMV2LI////mf//yYgEzqYRjttttimxob//NAxAkWkirGXc8QAmFngTgFpWq3DEdKIN1CdHqhypUMKRTRH8S4c6ocxTKzsLMdlIlLq5bwgUEBWHUSV0IpSSNM0iFbW3e77o3//5/NtWQtmqOIhAn/9pJAvk6f+mqFvRoeI+1CbgL/80LECRYCfuJ+awo2QP7BOgxr2WF4Gj21RpfX12QdUVdcUSfjHJVgWQiuCISond1GA5NLeZtEF29v/Tyf////7I1NG33rToh6vQXlA3F2BgX1iAoW2n6bT96CiyC6ZdvG0RYf364IK8//80DEDRZi2sJawwSWhjcZ+msveQx6Yo0re0H6/5qVy3x4hTXMgQVUViqMA2NtqC9B/X5Pv//0+v//v///0tRKf+pGogRuroq5ZGVkRCRaFE1KoitqgyCCYYpiTO7f2WOWKenwVQ6HN//zQsQOFuoe4lx5ypKUTLwtGCDCz1dmKUYsJDWgeM2mFCM5hICE6/t1f1f3858hFf7Toiva3du10VXauf0nPUwceE0yhQT2jhMGQ+sladUQEIEBxIRyi+45oM2FSy7/6VosmNgb41HPD//zQMQOFbDW4lhr0iobUNJOpHDEQrDFXRE5BDqaBC0FAVCAXJL1QIvi9ZwIKz2EG1LsaC5ENJNubFA4QicqYFAgIHJv4VSrd9QuJl5dahe9x9+63VW1cjSWaHePtJhzf/SsBZP3PviA//NCxBITcXsPGMpEuiO8swg0x4tepOaNYUTbjjdVOMlOvOElTYUMPfFRhd8Kim0QBR0mSNsvtMXLOvQgQgISd9UaxBjSWPUnqeS9vvrpG4AAHINN1FWa1NAgUkm63A640tmLB4EZqpes//NAxCATqPcKXj6Ycjye9rKaTXhuRUV4EIqltfk9zZg/f2PeNgObeDkFaf+VBoOCfM670F1uErAvp/ii9LIf2MBSgCbWvVEXKGZg+a7P0T1HucZitoGBmpIiyiAjhTROC2us3qiWj5b/80LELBR45uJWfljEkkkCtt/5tT1ixY5NXURm+D4lW5vyizmwBGjXaxIPrs3O+lb9t9V1LBFtQPwCy1zJymJgAGi/FBVnGE0UKV8HWJVMK8DSFAj3P4qwoaW4sD9X2/76CzvNdmBhKc//80DENhOxQubsg8aUpNThnxsyqSGrCRZoAmXE62fuWaa1SWJ+XZoFEIWdcADyK5iRLJoFUabZizpUA0dy4/rRLCRjN9pIWEc57m3yFIAiKxqqGESKvDp/zVZdEKdJhA+q2H+7/Sf4uP/zQsRCFLFe5raCRpXZ/FECUVGobKuVfbE/fzv2qa5kpFgko7LwBNvPvTT1bYiumH2w6lLesiMIGZpL+llwwwg/9WQsiowk6ruAQpYIP+MaoyF+fsR25dNWEA+bAJ01SvawkkWLxEVs6//zQMRLFFFW7v56Rni5ZZ63NSVVviq8hNOSgCKdi0xsyxpVDwwuOrdsqtoXgi6bue9RJA4xlm91toJBMU2ZKoxl+isZRBP8SC3P5qGKKf5SHXlKhhZjMyUMYzrb6dLJ5DFFnMlVeZq6//NCxFQUIkryPmNKyhbUUgAz+nt+JW8AcbLAaXlBx8mVAqDcI+1x56iIJH/17SSCEOlc2Rb27hQdxfVnUgYKnu+AhBDO4xXQCR2Fmf/P/1Rv9I4nnRIJnXA0UVhkZtGnvfbwBXnWLqqr//NAxF8UMgbePkrE0ukJBm2ja5ijU4H8lXNU2cwMG/6gVo4S1arogDBDmrobpoJAk//5hw/BTXUPE3ZCBFQE4oGfQe9fwI9hBIgDKlEbMXd4DaS3p5ULcFkWk4ydWmPgVEsWj9R0TYf/80LEaRMZewL+WpDqKpSXMSLh2AUPcWu+YrOiG66lxDEYVr/3cacDXKejh2gwFhh3fxLpNb2oRTO/1o+9napziVOkDDxbKZUdDAspvgRN3v8+mYBMHIyy3QZ0McvdjURNn+cV+qCgAgD/80DEeBV6KtIUagUyol+/3MgAIIRETZnmj1BhOil/OlFEBo8s+6h9vnOcUMF3HIhBk69jQTNBMHw+UE7OaDoooa9gu7///qSZASF0qEgGWbFB66J0Ye5UB5g2cvp9xOCA6210ttn7h//zQsR9F/Fa2jZ6RPIDyBoQSzO+406IYcBUZLspAYKAHBJlsfZ+oktRdT2ZJ040QYpMo1ktOiD1qTl8zH2Pj0vVpRrRpd3rTtSSJluYfcw2LGmDQfs/////wOq9qOIAKtL8IRYwtyCOYP/zQMR5Gpnu1jZrDHr1qpPzz7Nt/KqSgcWBJZCWt077uWyBu5Ean1HCMsuKkVQQIC9Lmn9G2lGtqW2jItirrdUU4ZXKh0dzUVEIQ6U+dz6MRnZ2f22br2/94xjHbp////56NJkw4+0x//NCxGkb0wbuVsJE7+j/yMThSerdSGDNSgBZvMhJ5gbZ0NZa5bCcEkMsijyAIbnt7BxJWihTOU7GECJYosRHamJIt5lmq1tqVO+dsFiiJqeSdFwkCJGKg/D7vLxlHwEFDdXIpmDNQagE//NAxFUTSTr2FnmGllhnIPm/licOYOggcSqQMNOO3FyGl3h2fFyg9Do6EnJIy+VcqlpExIU/nXDs5K0MWC7GIpyCxAv////595QWWF3UKs60oM0wKE1CliM8OUcFhF+yxxHOyZHOTKL/80LEYhIJovoWQEdO0tep/bJpIeEKgo3OrUT0R7+60cs6lXr9kVFa1NKMgMcHwMCKTwZcCJf/////8q0NhxJQTJvq00s2H75xhTofJL2+nHXsolCqOkBcPn2GGa9NXra2f9M0rXqwMu//80DEdRORpv4WSYQ+TvJBEenIBojajNTKNEX/XOHZMWR+COZjodpxTDKXHf6qf///8ykVWtgRI7JWapQFEXeV2GqvvCtQlmet6Ov+IzsCH9jCNUYoltnlKs8OC0VLPXd0OKhW/at0fv/zQsSBFDnnDjZgR05ZequrOFWBBppy0GntERqqh6mqeQDbSf/////9805WRGqS+qUf+Y2CVtCwixlyBiQw4B7qxXxMv4vurmXGHjTnmV/cV7glogiS15bdYSjTvPvK+XVZsyyFO6Gm5P/zQMSMFCky8fZ5kJJWoBLSJajXZZOuSZQ3/////ou8e00OTZZa6eFGsZkK2lriWLCfqouS3AVVelTe41sbuP5ChaoSAw1fUOs73f6PIZ2KURIClZB4NNW5PsPWJEjUCgdg0kSuK/yz//NCxJYUaTr2NgvMGo6e////jjxIWKvLuBbVhunbRlMJAMJFXNHboiQCJA2HPuGUBk4uzMW5/tWGUIGIS/VyEb+hD572IBnIcDAzkAxF365dxBY5xCIAxC8H/8uf///7Rw0Tw85RhfIK//NAxKAUQTbRVnpKPopGZRUkl+47V1tHMK4l1R5Mrez0LxWiriq1iSJ3zTjkNczS7/YVIkTFnKUaVEKGhIREUFrlM8/zVD/OHWYvYM7comJ6ugCTMA0upE/y+TyBUBBgA///WoRDhxv/80LEqhOZPtVWSYSSELSYlFGg3HXNwS3dgQRVagnAmosHS4Eoe5YBSW8WRFQZZYuhCJWY14obesdAKDJ48wjVjHtw6omqo81IUorIh2s6TapMbJICo1RBq1NwSYRWRLDVOd//6ucvSWX/80DEtxiqRvI+YUa+arr+qSSS7j514QjRxJ9sgAslS6BqfxOemIttXnzfbncgoxBgIZpkEVfbVJ2tT1KtUQaVMnp32IshLo/t/ts+taPWq1RrOiRhcQQOLWH6K/gkA1hfY61BJWJLLP/zQsSvFODCtVYL0gQG6KuFOhyoZk1Yrld70bO8n+9arrNZbrbkMU9rx+ItoG7iSlH5q4ERqUneI6UEvkZP3yuyWaiKzN7rHcqIlysm7NK/9/ZWofrTM9zSHm50//kc6EQ47AfgJbgnp//zQMS3FeJm4j55hF5ybsl0IDkZKnH02h0A4tujzEdPO+ueavCs32rGk6s5kemapCB2YYHgWDsRg4ES/KN44qIhWdSeu9cPNMGJEDQhlx7mSjrCMcOw15ZKCzdYZEBbZ3YCLGCJLEPl//NCxLoX6s6yNmDFRLLPNb0IDSXAnv1aVxZWvFm7Sk9HlPuMNyM+mhZqX/koGkDIwFTaFATs5GqZjdMZCMok+99kzl9dU2C1jwvtmL3NTM6u2f1beYYj6IyOS32S/EihZQOxwJjX37d1//NAxLYXAVKuXmIE1FNvfaQJo1LxmzDcDFjDkqcxdkk3sPWhjNXCnf+pQgMOCgQqJslPUBZTUby6OSpVdIW7uXueZ1ZDXVk63qR9eNf8XdBkagG3tIZaXcTNsa1F/3zvvQCTPwLgjJP/80LEtRZqqpmuSEVo17D9qgALSKbZXQmquvqZLLrpjUBjAXWRwAIpWp5RIWRWdGfts7yTTHXMJHy0qAhE75FdCjQu4ZbzK7Q0+p6FNXWujoUI7+G43WCv5Q3kVkW9qPtUxTrYwwcPg7z/80DEtxTx7qJeMMSwWFgihTRBSdi9q6sg9VcMbUUsMzLnB2PDxrFDmhwlDrGrgkDMZ07VrcPKiURuiU7YWdFQEDRONHI0qhogIQWWKuJIE17NPK3PDX9cft/PWOVD3HBGLwHhxRKgYv/zQsS+EqFmgjIbyyBpSL6qRw/VS81aaq1/yaXYpD180AfbLI/2nttS581+r/xjbPk2OgnjOJYK1YxBF8A1/IRhQiFhCnCFYqFLJ5W2hxVILLqT5EHiLlpCrTvYTdQdX+eEtftYpJb21f/zQMTPFElSjZwSBu4rvnSXrbrYJXKveIrl5wm4deFKGZBmCdfDIKJhqvGMKJY1MBGAjWCqak1UunV1gEKZSZjUunxjWNcmZmZoparDUlLVSZqx0v6VUvZqvDpMf//8Yl9VKMpepdAT//NCxNgTglZMEkMHBKqqq5841WU6TNS61Uv9WP6JJnYymsNWY1KHVjazWAS1RJy7m3N9AMW7u8QoiIiIX9cDc4URERC+u/0DAzp6JoEQ/r7u6fEQv67n13Ebv/EA30L0KBAAz35vtHe///NAxOYQYL4wLGBSHAZDyIef4GfJ/+ZwzDo//8A6Phh///gAj+ACMPPjngGaJ1uSxBAuahRrFCRJh5xptOkjKCDcoFePjRXUIraVjTMGoHUcDMBjZGT0kSBZqLA4aARU8jnq0jOGXLr/80LE/xnbZgC0yMYA1o8cq2VceclNJhUKrChoaZPqLPWUK4OGywpeJqjNpV+ICF/PDLovVQI2jjtUbIbg3sWGXqv2pvIlpm1okbDafMvpAu0h6ixfNy9xEytInSd0qqT212ULpE68qmz/80DE8xbpveSg2EYBfGZsh+mX+K2oOZhHa2A8nWoiLGN0SlXzgk68iReLMjNTtPCnMsjEwO3glpoMRnkZfTrmiJSPIyp2gkc3hUzIeuGWZnTOs/7k7+j6j07xzc48dF/rUIfZp/l8TP/zQsTyKANh4ADaEgCtPS4tHsK0XnwtfQ3ylnCHdwSydL0BWQhYiXfiKciN9OLasb8qd3jvPUnsuU24eT5Nn/qXP5Wb5equWjbFs5TdKhy57N+iH1B0z2yho50ysvMsn1ytL/4dvlVb5//zQMSuGatOEYyQxgFzhUuzvlfX+/fjG8zE3iwVCShoyAIKsBOrCR474lK1PEwFOqCr1u7HfbIhoRawkee56ixJT/GJrARPgUC88DQFceb2lXHsiJQEePDHgqVyLeSEpFVMQU1FMy4x//NCxKIVo0oMAHhGMTAxVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NAxKcQ0B3wAHmEAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=","ouh":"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","yes":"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oHnhR4PsSFMZy6v3Y6LvgS3UiYbSKPDmq1bsz73RWmy9qrtUOxtUBqmw4BigKYcwEBf/80LEtRSA4sMcCAwEYYYXjnBXCnPxd1ivpmBMncWxcqN5SNLOhU6rwSplBkPp66OzZZ4kQitDmRNw4l5YBBo3vHwIud9VTIxs91/3f//3VW95JNBC7pg68yU4fIYFx9pHOM2KxDmreOv/80DEvxPhJscaCYYYm2WZ5vzcBUAxapomFveIUCGIlMtCYROnkucRAAG7r2mr09pb3vZqv6esjNBTLrKFqMRevQOVd2zAEVahQ1oYVn2AWYl2HFBnAdgII5KvIsfgdzhwaG38WuWpFP/zQsTKFUkmyxx4xOjpRiJv9qGFOZQoFa52HUhWVcBtJVL5YGnsslRGgkxqStmVy3BUjU/kaP0agZUKNOKkLfWS0SyY5CbBVmsBnAzf+m7gQSRJHOT+/JMvgeKF3uTqr/8HkcwzKpRBS//zQMTQE5EKtnRIRwiDLgoGnT02hgqoMtUec8RFVhxMjZqUeCQqWuPKrcGunATw0KVkfySNqYlcBZUQB32ttBis+AynZaABSX2f8jkTa3ttfElCNNgTgZA8aAo0GhF44ckNQ6RLAUa5//NCxNwUYS6VtBlHIIFjwdKtQocLC4KpZEJh522/sa1ZmMA3hPfUSyv/x/U/GzA2GTMSpnpyNKVpY+wjaZuWU0iRA1i3jl8pkJzFJtW4HCTCMMghyaKKLzR+sGKNKtTMdFVK1XdWkt2s//NAxOYWeT6OXhGGXOt0XsplZ8zsZdndI4PJMj2upTUKjQZeE2gVnI39iEFhWgVrUK0aL9TVqhEuAXP+5fhTNlUTAIzpZcampBUvpERAGCwNAKBli0IOgJYRKuLBQOo3AGCqWdooeeH/80LE5xQ4unW+GZKMU6arLPUHeAYGyQlKrcHZ0FXX9mxAiDTFle41hoznniqDaGVASh6mASXlgYjlJORw4BYcS01Fq1qp0ZyuaoGCiSWuRcijhEShMFdoaETxKzPO4KkKip0NA0eEoLX/80DE8hkJwjgCTgsE5YKh2dPKqBpawkDSBCo8SUCpEqAjxGMDv9Z0Su8GsseBVYcAQKKEgQsQLEARZR8Xm5mzUnFlFlnGlFlHmHuzteb/5qTiyiyiizi2drhnZ2//7JZZZZLLL//2Wf/zQsToFOi2MA5g0hxsUEDBRK6aQNX/pphA1VRammGJ//ppqqq//+qqmmmmiqpMQU1FMy4xMDFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMTwFqDGBAJhjABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxPAWge0kCjAHgVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"};
+  function rufeLaden() {
+    Object.keys(RUFE).forEach(function (name) {
+      try {
+        var bin = atob(RUFE[name]), bytes = new Uint8Array(bin.length), i;
+        for (i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        ton.ctx.decodeAudioData(bytes.buffer, function (b) { ton.rufe[name] = b; }, function () { /* Format nicht lesbar: dann nur Töne */ });
+      } catch (x) { /* ohne Rufe weiter */ }
+    });
+  }
+  function ruf(name, abstand) {
+    var c = ton.ctx, b = ton.rufe[name];
+    if (!b || c.currentTime - ton.rufZeit < (abstand || 0)) return false;
+    ton.rufZeit = c.currentTime;
+    var q = c.createBufferSource(), g = c.createGain();
+    q.buffer = b; g.gain.value = 0.9;
+    q.connect(g); g.connect(c.destination);
+    q.start();
+    return true;
+  }
+  try { if (window.localStorage.getItem('rentenweg-ton') === '0') ton.an = false; } catch (x) { /* Speicher gesperrt: Ton bleibt an */ }
+  var AKK = [{ b: 48, a: [60, 64, 67] }, { b: 55, a: [59, 62, 67] }, { b: 57, a: [60, 64, 69] }, { b: 53, a: [60, 65, 69] }]; // C – G – a – F
+  var MEL = [
+    [76, 79, 0, 76, 74, 72, 0, 0], [74, 0, 79, 0, 74, 71, 0, 74], [72, 76, 0, 72, 69, 0, 72, 0], [69, 72, 77, 0, 76, 74, 72, 0],
+    [79, 76, 0, 79, 84, 0, 79, 76], [74, 79, 0, 74, 71, 0, 74, 0], [76, 72, 0, 69, 72, 76, 0, 0], [77, 76, 74, 72, 0, 74, 72, 0]
+  ];
+  function hz(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function klang(n, t, dauer, art, laut) {
+    var c = ton.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = art; o.frequency.setValueAtTime(hz(n), t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(laut, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    o.connect(g); g.connect(ton.master);
+    o.start(t); o.stop(t + dauer + 0.03);
+  }
+  function becken(t, laut) {
+    var c = ton.ctx, q = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    q.buffer = ton.rausch; f.type = 'highpass'; f.frequency.value = 6000;
+    g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    q.connect(f); f.connect(g); g.connect(ton.master);
+    q.start(t); q.stop(t + 0.06);
+  }
+  function pauke(t) {
+    var c = ton.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(50, t + 0.12);
+    g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(ton.master);
+    o.start(t); o.stop(t + 0.18);
+  }
+  function imSpiel() { return !!s && !$('spiel').hidden; }
+  function musikSchritt(i, t) { // 16tel-Raster, 8 Takte, fröhliche Schleife in C-Dur
+    var takt = Math.floor(i / 16) % 8, st = i % 16, a = AKK[takt % 4], krank = imSpiel() && s.stopp > 0 && !s.bu;
+    if (st % 4 === 0) klang(st === 8 ? a.b + 7 : (st === 0 ? a.b : a.b + 12), t, 0.22, 'triangle', krank ? 0.12 : 0.2);
+    if (krank) return; // während der Krankheit bleibt nur der Bass
+    if (st % 2 === 0) {
+      klang(a.a[[0, 1, 2, 1][(st / 2) % 4]], t, 0.12, 'square', 0.03);
+      if (MEL[takt][st / 2]) klang(MEL[takt][st / 2], t, 0.2, 'triangle', 0.12);
+    }
+    if (st % 4 === 2) becken(t, 0.045);
+    if (st === 0 || st === 8) pauke(t);
+  }
+  function musikPlanen() {
+    var c = ton.ctx;
+    if (!c || !ton.an || c.state !== 'running') return;
+    var dauer = imSpiel() && s.pferd ? 0.112 : 0.125; // mit Pferd etwas flotter
+    if (ton.naechste < c.currentTime) ton.naechste = c.currentTime + 0.05;
+    while (ton.naechste < c.currentTime + 0.25) {
+      musikSchritt(ton.schritt, ton.naechste);
+      ton.naechste += dauer;
+      ton.schritt = (ton.schritt + 1) % 128;
+    }
+  }
+  function musikStart() { if (ton.ctx && ton.an && !ton.timer) { ton.timer = setInterval(musikPlanen, 60); musikPlanen(); } }
+  function musikStopp() { clearInterval(ton.timer); ton.timer = 0; }
+  function tonKnopf() {
+    $('ton').setAttribute('aria-pressed', String(ton.an));
+    $('tonText').textContent = ton.an ? 'Ton an' : 'Ton aus';
+    $('ton').classList.toggle('spielt', ton.an && !!ton.timer);
+  }
+  /* Browser erlauben Ton erst nach einem Klick oder Tipp – darum wird er hier bei der ersten Berührung geweckt. */
+  function tonWecken() {
+    if (!ton.an || document.hidden) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      if (!ton.ctx) {
+        ton.ctx = new AC();
+        ton.master = ton.ctx.createGain(); ton.master.gain.value = 0.5; ton.master.connect(ton.ctx.destination);
+        var len = Math.floor(ton.ctx.sampleRate * 0.06), buf = ton.ctx.createBuffer(1, len, ton.ctx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        ton.rausch = buf;
+        rufeLaden();
+      }
+      if (ton.ctx.state !== 'running') ton.ctx.resume();
+      musikStart();
+    } catch (x) { ton.ctx = null; }
+    tonKnopf();
+  }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (n) { document.addEventListener(n, tonWecken, true); });
+  $('ton').addEventListener('click', function () {
+    ton.an = !ton.an;
+    try { window.localStorage.setItem('rentenweg-ton', ton.an ? '1' : '0'); } catch (x) { /* dann eben ohne Merken */ }
+    if (ton.an) tonWecken();
+    else { musikStopp(); if (ton.ctx) { try { ton.ctx.suspend(); } catch (x) { /* egal */ } } }
+    tonKnopf();
+  });
+  tonKnopf();
+  function effekt(art) {
+    if (!ton.an || !ton.ctx || ton.ctx.state !== 'running') return;
+    var t = ton.ctx.currentTime + 0.01;
+    if (art === 'gut') { // besser geworden: Jubel, abwechselnd „Hey!“, „Hurra!“, „Ja!“
+      klang(84, t, 0.12, 'triangle', 0.2); klang(88, t + 0.08, 0.2, 'triangle', 0.2);
+      if (ruf(['hey', 'hurra', 'ja'][ton.jubel % 3], 0.8)) ton.jubel++;
+    }
+    else if (art === 'schlecht') { // Verlust: „Ouhh“ (nicht öfter als alle 2,5 Sekunden, sonst nur der Ton)
+      klang(46, t, 0.25, 'sawtooth', 0.1); klang(43, t + 0.1, 0.3, 'sawtooth', 0.09);
+      ruf('ouh', 2.5);
+    }
+    else if (art === 'stopp') { ruf('ouh'); klang(52, t, 0.4, 'sawtooth', 0.12); klang(47, t + 0.2, 0.5, 'sawtooth', 0.12); klang(40, t + 0.45, 0.8, 'sawtooth', 0.12); }
+    else if (art === 'frage') { klang(72, t, 0.25, 'triangle', 0.16); klang(76, t + 0.1, 0.25, 'triangle', 0.16); klang(79, t + 0.2, 0.4, 'triangle', 0.16); }
+    else if (art === 'sprung') { klang(72, t, 0.08, 'square', 0.05); klang(79, t + 0.06, 0.14, 'square', 0.05); }
+    else if (art === 'ziel') { [72, 76, 79, 84].forEach(function (n, i) { klang(n, t + i * 0.12, 0.5, 'triangle', 0.18); }); ruf('yes'); }
+  }
+
+  /* ---------- Spielversion: 1 = Arbeitsleistung, 2 = Lebensspiel ---------- */
+  var modus = 'arbeit', immoStart = false;
+  Array.prototype.forEach.call(document.querySelectorAll('.modus'), function (b) {
+    b.addEventListener('click', function () {
+      modus = b.getAttribute('data-modus');
+      Array.prototype.forEach.call(document.querySelectorAll('.modus'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('immoWahl').hidden = modus !== 'leben';
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg2 button'), function (b) {
+    b.addEventListener('click', function () {
+      immoStart = b.getAttribute('data-immo') === '1';
+      Array.prototype.forEach.call(document.querySelectorAll('.seg2 button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  /* Lebensereignisse (nur Spiel 2). kosten = € im Monat, die so viele Jahre lang für die Sparrate fehlen. Beträge ausgedacht.
+     wenn: 'immo' = nur mit Immobilie, 'ohne' = nur ohne. */
+  var LEBEN = [
+    { jahr: 27, name: 'Große Hochzeit', kurz: '💍 Hochzeit', frage: 'Große Hochzeit feiern? 💍', kosten: 300, jahre: 2, ja: 'Ja, groß! 🎉', nein: 'Lieber klein 🙂', neinKurz: 'kleine Feier 😌', neinMsg: 'Kleine Feier. Schön – aber manchmal denkst du an das große Fest. 😌' },
+    { jahr: 31, wenn: 'ohne', immo: true, name: 'Eigenes Zuhause', kurz: '🏠 Zuhause', frage: 'Wohnung oder Haus kaufen? 🏠', kosten: 150, jahre: 20, text: 'Kredit statt Miete: <strong>150 € im Monat mehr</strong>, 20 Jahre lang. Dafür wohnst du im Alter mietfrei.', ja: 'Kaufen 🏠', nein: 'Weiter mieten 🔑', neinKurz: 'weiter Miete 🔑', jaMsg: 'Dein Zuhause! Im Alter wohnst du mietfrei. 🏠', neinMsg: 'Du bleibst flexibel – die Miete zahlst du aber auch im Alter. 🔑' },
+    { jahr: 37, name: 'Traumurlaub', kurz: '✈️ Urlaub', frage: 'Traumurlaub auf Raten? ✈️', kosten: 150, jahre: 2, ja: 'Koffer packen! 🌴', nein: 'Balkonien 😕', neinKurz: 'Balkonien 😕', neinMsg: 'Balkonien. Die Urlaubsfotos der anderen tun ein bisschen weh. 😕' },
+    { jahr: 40, name: 'Neue Waschmaschine', kurz: '🧺 Waschmaschine', frage: 'Waschmaschine kaputt – neue kaufen? 🧺', kosten: 60, jahre: 1, ja: 'Neue kaufen 👍', nein: 'Waschsalon 😩', neinKurz: 'Waschsalon 😩', neinMsg: 'Jede Woche Waschsalon. Das nervt. 😩' },
+    { jahr: 46, name: 'Auto fürs Kind', kurz: '🚗 Auto fürs Kind', frage: 'Auto für dein Kind finanzieren? 🚗', kosten: 250, jahre: 4, ja: 'Ja, klar ❤️', nein: 'Nein 😔', neinKurz: 'Kind fährt Bus 😔', neinMsg: 'Dein Kind fährt mit dem Bus – fühlt sich nicht gut an. 😔' },
+    { jahr: 53, wenn: 'immo', name: 'Neue Heizung', kurz: '🔥 Heizung', frage: 'Heizung kaputt – neue einbauen? 🔥', kosten: 300, jahre: 5, ja: 'Neue Heizung 🔥', nein: 'Noch flicken 🥶', neinKurz: 'kalter Winter 🥶', neinMsg: 'Geflickt. Der Winter wird kalt. 🥶' },
+    { jahr: 60, wenn: 'immo', name: 'Neues Dach', kurz: '🏚️ Dach', frage: 'Dach undicht – neu decken? 🏚️', kosten: 350, jahre: 5, ja: 'Neu decken 🔨', nein: 'Eimer drunter 💧', neinKurz: 'Eimer im Flur 💧', neinMsg: 'Eimer im Flur. Bei jedem Regen schaust du nach oben. 💧' }
+  ];
+  function lebenPasst(e) { return !e.d.wenn || (e.d.wenn === 'immo') === !!s.immo; }
+  function last(lasten, jahr) { // was in diesem Lebensjahr monatlich für Entscheidungen weggeht
+    var x = 0, i;
+    for (i = 0; i < lasten.length; i++) if (lasten[i].von <= jahr && jahr < lasten[i].bis) x += lasten[i].betrag;
+    return x;
+  }
+  /* Vorsorge-Topf: gleiche Rechnung wie L.simuliere, nur dass die Sparrate in Jahren mit Lasten kleiner ist. */
+  function topf(ab, bis, rate, lasten, rendite) {
+    var E = 0, Z = 0, j, m, r;
+    for (j = ab; j < bis; j++) {
+      r = Math.max(0, rate - last(lasten, j));
+      for (m = 0; m < 12; m++) { Z += (E + Z) * rendite / 12; E += r; }
+    }
+    return { endkapital: E + Z, eingezahlt: E, endErtrag: Z };
+  }
+
+  /* ---------- Start ---------- */
+  function zeigGehalt() {
+    var g = +$('gehalt').value;
+    $('gehaltOut').textContent = L.euro(g);
+    $('punkteOut').textContent = '≈ ' + L.zahlDe(L.punkteProJahr(g * 12), 2) + ' Punkte pro Jahr';
+  }
+  $('gehalt').addEventListener('input', zeigGehalt);
+  zeigGehalt();
+
+  function neuerLauf() {
+    var items = [], j, r, typ, lane, kinder = 0, plus = 0, letzterTyp = '';
+    var wuerfel = function (von, anzahl) { return von + Math.floor(Math.random() * anzahl); };
+    var ROT = ['teilzeit', 'krank', 'ohnejob', 'kurz'];
+    // Feste Ereignisse in getrennten Zeitfenstern: 2 Jobangebote, 1–2 × Inflation, 1 × schwere Krankheit (immer)
+    var ereignisse = [
+      { typ: 'job', jahr: wuerfel(33, 4), plus: 0.15, risiko: 0.25, chance: '1 von 4' },
+      { typ: 'inflation', jahr: wuerfel(38, 2) },
+      { typ: 'krank', jahr: Math.random() < 0.5 ? wuerfel(41, 3) : wuerfel(55, 4) },
+      { typ: 'job', jahr: wuerfel(48, 4), plus: 0.10, risiko: 1 / 3, chance: '1 von 3' }
+    ];
+    if (Math.random() < 0.6) ereignisse.push({ typ: 'inflation', jahr: wuerfel(61, 3) });
+    if (modus === 'leben') LEBEN.forEach(function (d) { ereignisse.push({ typ: 'leben', jahr: d.jahr, d: d }); });
+    ereignisse.sort(function (a, b) { return a.jahr - b.jahr; });
+    var frei = { 29: 1, 30: 1, 44: 1, 45: 1 }; // Platz für Stationen und Ereignisse
+    ereignisse.forEach(function (e) { e.done = false; frei[e.jahr - 1] = 1; frei[e.jahr] = 1; if (e.typ === 'krank') frei[e.jahr + 1] = 1; });
+    for (j = START + 1; j < ENDE - 1; j++) {
+      if (frei[j]) continue;
+      r = Math.random();
+      lane = Math.floor(Math.random() * 3);
+      if (j >= 27 && j <= 37 && kinder < 2 && r < 0.3) { typ = 'kind'; kinder++; }
+      else if (r < 0.13 && plus < 4) { typ = 'plus'; plus++; }
+      else if (r < 0.9) { typ = ROT[Math.floor(Math.random() * ROT.length)]; if (typ === letzterTyp) typ = ROT[(ROT.indexOf(typ) + 1) % ROT.length]; }
+      else continue;
+      letzterTyp = typ;
+      items.push({ jahr: j + 0.55, lane: lane, typ: typ, weg: false });
+      if (!TYPEN[typ].gut && Math.random() < (j > 50 ? 0.7 : j > 32 ? 0.5 : 0.2)) { // es wird immer enger: nur eine Spur bleibt frei
+        items.push({ jahr: j + 0.55, lane: (lane + 1 + Math.floor(Math.random() * 2)) % 3, typ: ROT[Math.floor(Math.random() * ROT.length)], weg: false });
+      }
+    }
+    return {
+      gehalt: +$('gehalt').value, pos: START, fertig: START, lane: 1, laneY: 1,
+      langsam: 0, faktor: 1, folge: null, jahre: [], kinder: 0, punkte: 0,
+      pferd: false, pferdAb: null, rate: 0, topf: 0,
+      stopp: 0, stoppMax: 1, bu: null, kaufkraft: 1, infl: 0, blitz: null, schwerVerlust: 0, ereignisse: ereignisse,
+      sprungVon: -9, sprungBis: -9, spruenge: 0,
+      modus: modus, immo: modus === 'leben' && immoStart, lasten: [], entsch: [],
+      zaehler: { teilzeit: 0, kurz: 0, krank: 0, ohnejob: 0, plus: 0, job: 0, probe: 0, schwer: 0 },
+      station: { 30: false, 45: false }, items: items, schweb: [], t: 0
+    };
+  }
+
+  function zeig(id) {
+    ['start', 'spiel', 'ende'].forEach(function (x) { $(x).hidden = x !== id; });
+    window.scrollTo(0, 0);
+  }
+
+  function starte() {
+    s = neuerLauf();
+    pausiert = false;
+    $('pause').setAttribute('aria-pressed', 'false');
+    $('pause').textContent = 'Pause';
+    zeig('spiel');
+    groesse();
+    hud();
+    sag('Wechsle die Spur, um Rotem auszuweichen und Grünes einzusammeln.');
+    cv.focus({ preventScroll: true });
+    letzte = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(takt);
+  }
+
+  /* ---------- Ablauf ---------- */
+  function jahrGutschreiben() {
+    var brutto = s.gehalt * 12;
+    var p = L.punkteProJahr(brutto, s.faktor);
+    s.jahre.push({ brutto: brutto, faktor: s.faktor });
+    s.punkte += p;
+    schweb('+' + L.zahlDe(p, 2), p > 0 ? FARBE.gold2 : FARBE.bad);
+    s.faktor = s.folge == null ? 1 : s.folge; // nach schwerer Krankheit wirkt das Folgejahr noch halb
+    s.folge = null;
+    if (s.pferd) {
+      var sparrate = Math.max(0, s.rate - last(s.lasten, s.fertig)); // Lebensspiel: Raten für Auto, Dach und Co. fehlen beim Sparen
+      for (var m = 0; m < 12; m++) s.topf = s.topf * (1 + SPIEL_RENDITE / 12) + sparrate;
+    }
+    s.fertig++;
+  }
+
+  function schweb(text, farbe) {
+    s.schweb.push({ text: text, farbe: farbe, t: 0 });
+    if (s.schweb.length > 4) s.schweb.shift();
+  }
+
+  function sag(text) { $('meldung').textContent = text; }
+
+  function hud() {
+    $('hAlter').textContent = Math.min(ENDE, Math.floor(s.pos));
+    var p = s.punkte + s.kinder * W.punkteJeKind;
+    $('hPunkte').textContent = L.zahlDe(p, 1);
+    $('hRente').textContent = L.euro(L.renteAusPunkten(p));
+    $('hTopf').textContent = s.pferd ? L.euro(s.topf) : '–';
+    var weg = last(s.lasten, Math.floor(s.pos));
+    $('hGehalt').textContent = L.euro(s.gehalt - weg);
+    $('hGehalt').className = weg > 0 ? 'runter' : '';
+    $('hKauf').textContent = Math.round(s.kaufkraft * 100) + ' %';
+    $('hKauf').className = s.kaufkraft < 1 ? 'runter' : '';
+    $('sprung').setAttribute('aria-disabled', String(!sprungBereit() || s.stopp > 0));
+    $('balken').style.width = ((s.pos - START) / (ENDE - START) * 100).toFixed(1) + '%';
+  }
+
+  function treffer(it) {
+    var t = TYPEN[it.typ];
+    it.weg = true;
+    if (it.typ === 'kind') { s.kinder++; schweb('+3 Punkte', FARBE.ok); }
+    else if (it.typ === 'plus') { s.gehalt = Math.round(s.gehalt * 1.05); s.zaehler.plus++; schweb('+5 % Gehalt', FARBE.ok); }
+    else { s.faktor = Math.min(s.faktor, t.faktor); s.zaehler[it.typ]++; s.langsam = 0.9; }
+    effekt(t.gut ? 'gut' : 'schlecht');
+    sag(t.msg);
+  }
+
+  function schritt(dt) {
+    s.t += dt;
+    var i;
+    for (i = 0; i < s.schweb.length; i++) s.schweb[i].t += dt;
+    s.schweb = s.schweb.filter(function (x) { return x.t < 1.4; });
+    if (s.blitz) { s.blitz.t += dt; if (s.blitz.t > 1.8) s.blitz = null; }
+    if (s.stopp > 0) { // schwere Krankheit: Du stehst, die Zeit läuft
+      s.stopp -= dt;
+      if (s.stopp <= 0) {
+        s.stopp = 0;
+        sag(s.bu ? 'Wieder gesund – weiter geht’s. Deine BU hat gezahlt, deine Vorsorge ist weitergelaufen.'
+                 : 'Wieder gesund – weiter geht’s. Die Rentenpunkte aus dieser Zeit fehlen dir. Mit einer BU wäre deine Vorsorge weitergelaufen.');
+      }
+      return;
+    }
+    if (s.langsam > 0) s.langsam -= dt;
+    var tempo = 1 + 0.3 * (s.pos - START) / (ENDE - START); // wird mit den Jahren schneller
+    var v = (s.pferd ? 0.64 : 0.5) * tempo * (s.langsam > 0 ? 0.5 : 1);
+    s.pos += v * dt;
+    s.laneY += (s.lane - s.laneY) * Math.min(1, dt * (ruhig ? 60 : 14));
+
+    var st = !s.station[30] && s.pos >= 30 ? 30 : (!s.station[45] && !s.pferd && s.pos >= 45 ? 45 : 0);
+    var ev = null;
+    for (i = 0; i < s.ereignisse.length && !st; i++) if (!s.ereignisse[i].done && s.pos >= s.ereignisse[i].jahr) { ev = s.ereignisse[i]; break; }
+    if (st) s.pos = st; else if (ev) s.pos = ev.jahr;
+    if (s.pos > ENDE) s.pos = ENDE;
+    while (s.fertig < Math.floor(s.pos + 1e-9)) jahrGutschreiben();
+
+    for (i = 0; i < s.items.length; i++) {
+      var it = s.items[i];
+      if (!it.weg && it.lane === s.lane && Math.abs(it.jahr - s.pos) < 0.17 && !inLuft()) treffer(it); // in der Luft: drüber weg
+    }
+    hud();
+    if (st) { s.station[st] = true; oeffneStation(st); return; }
+    if (ev) { ev.done = true; ereignis(ev); hud(); return; }
+    if (s.pos >= ENDE) { effekt('ziel'); beende(); }
+  }
+
+  /* Feste Ereignisse: Jobangebot (Entscheidung), Inflation (Preisschub), schwere Krankheit (Stopp) */
+  function ereignis(e) {
+    if (e.typ === 'leben') { if (lebenPasst(e)) oeffneLeben(e); return; }
+    if (e.typ === 'job') { oeffneJob(e); return; }
+    if (e.typ === 'inflation') {
+      s.infl++; s.kaufkraft = s.kaufkraft / (1 + PREISSCHUB); s.langsam = 1.2; s.blitz = { t: 0 };
+      schweb('Kaufkraft ' + Math.round(s.kaufkraft * 100) + ' %', FARBE.infl);
+      sag('Inflation: Alles wird 10 % teurer. Für das gleiche Leben brauchst du jetzt mehr Geld – und Erspartes, das nur herumliegt, verliert an Wert.');
+      effekt('schlecht');
+      return;
+    }
+    oeffneDialog({ typ: 'bu', kopf: 'Schwere Krankheit · ' + e.jahr + ' Jahre', titel: 'Hast du eine BU?',
+      text: 'Eine schwere Krankheit stoppt dich – daran kommst du nicht vorbei. Die Frage ist: Hast du eine <strong>BU (Berufsunfähigkeitsversicherung)</strong>? Sie zahlt dir jeden Monat eine Rente, wenn du nicht mehr arbeiten kannst.',
+      hint: 'Antworte so, wie es bei dir im echten Leben ist.', ja: 'Ja, ich habe eine BU', nein: 'Nein, habe ich nicht' });
+  }
+  function oeffneLeben(e) {
+    var d = e.d;
+    oeffneDialog({ typ: 'leben', e: e, kopf: d.kurz + ' · ' + e.jahr + ' Jahre', titel: d.frage,
+      text: d.text || 'Ja kostet <strong>' + L.euro(d.kosten) + ' im Monat</strong>, ' + d.jahre + ' Jahr' + (d.jahre > 1 ? 'e' : '') + ' lang.',
+      ja: d.ja, nein: d.nein });
+  }
+  function lebenAntwort(e, ja) {
+    var d = e.d;
+    s.entsch.push({ alter: e.jahr, d: d, ja: !!ja });
+    if (!ja) { sag(d.neinMsg); return; }
+    s.lasten.push({ von: e.jahr, bis: e.jahr + d.jahre, betrag: d.kosten });
+    if (d.immo) s.immo = true;
+    schweb('−' + L.euro(d.kosten) + ' im Monat', FARBE.infl);
+    sag(d.jaMsg || (d.name + ': ' + L.euro(d.kosten) + ' im Monat weniger, ' + d.jahre + ' Jahr' + (d.jahre > 1 ? 'e' : '') + ' lang.'));
+    effekt(d.immo ? 'gut' : 'schlecht');
+  }
+  function krankStart(bu) {
+    s.bu = !!bu; s.zaehler.schwer++;
+    s.entsch.push({ alter: Math.floor(s.pos), text: bu ? 'BU: Ja → keine Punkte verloren 🛡️' : 'BU: Nein → 18 Monate ohne Punkte 😟' });
+    if (bu) { // BU zahlt: nur kurzer Stillstand, keine Punkte weg
+      s.stopp = s.stoppMax = BU_STOPP;
+      sag('Deine BU zahlt – deine Vorsorge läuft weiter. Du verlierst keine Punkte.');
+      effekt('gut');
+    } else {
+      s.stopp = s.stoppMax = KRANK_STOPP; s.faktor = 0; s.folge = 0.5;
+      s.schwerVerlust += L.punkteProJahr(s.gehalt * 12) * KRANK_JAHRE;
+      sag('Schwere Krankheit ohne BU: Du fällst 18 Monate aus. In dieser Zeit gibt es keine Rentenpunkte. Mit einer BU wäre deine Vorsorge weitergelaufen.');
+      effekt('stopp');
+    }
+  }
+
+  /* Springen: trägt ein halbes Jahr weit über Hindernisse, danach 1,2 Jahre Anlauf. Über die Krankheit hilft kein Sprung. */
+  function inLuft() { return s.pos < s.sprungBis; }
+  function sprungBereit() { return s.pos >= s.sprungBis + SPRUNG_ANLAUF; }
+  function springe() {
+    if (!s || pausiert || $('spiel').hidden || !$('station').hidden || s.stopp > 0 || !sprungBereit()) return;
+    s.sprungVon = s.pos; s.sprungBis = s.pos + SPRUNG_WEITE; s.spruenge++;
+    effekt('sprung');
+  }
+
+  function takt(zeit) {
+    raf = requestAnimationFrame(takt);
+    if (!s || pausiert || !$('station').hidden || $('spiel').hidden) { letzte = 0; return; }
+    var dt = letzte ? Math.min(0.05, (zeit - letzte) / 1000) : 0;
+    letzte = zeit;
+    schritt(dt);
+    if (s && !$('spiel').hidden) male();
+  }
+
+  /* ---------- Station ---------- */
+  var dlg = null;
+  function oeffneDialog(d) {
+    dlg = d;
+    $('stAlter').textContent = d.kopf;
+    $('stTitel').textContent = d.titel;
+    $('stText').innerHTML = d.text;
+    $('stSpar').hidden = d.typ !== 'station';
+    $('stHint').hidden = !d.hint;
+    $('stHint').textContent = d.hint || '';
+    $('stPferd').textContent = d.ja;
+    $('stFuss').textContent = d.nein;
+    $('station').hidden = false;
+    $('stTitel').focus();
+    effekt('frage');
+    male();
+  }
+  function oeffneStation(alter) {
+    oeffneDialog({ typ: 'station', kopf: 'Werkzeug-Station · ' + alter + ' Jahre', titel: 'Zu Fuß weiter – oder aufs Pferd?',
+      text: alter === 30
+        ? 'Bisher sammelst du nur Rentenpunkte. Das Pferd ist deine <strong>eigene Vorsorge mit Förderungen und Zinseszins</strong>: Du legst jeden Monat etwas in einen zweiten Topf, und der wächst mit.'
+        : 'Letzte Station. Aufsteigen geht auch jetzt noch – der Zinseszins hat aber <strong>15 Jahre weniger Zeit</strong> als mit 30.',
+      ja: 'Aufs Pferd steigen', nein: 'Zu Fuß weiter' });
+  }
+  function oeffneJob(e) {
+    var neu = Math.round(s.gehalt * (1 + e.plus)), pz = Math.round(e.plus * 100);
+    oeffneDialog({ typ: 'job', e: e, neu: neu, pz: pz, kopf: 'Jobangebot · ' + e.jahr + ' Jahre', titel: 'Neuer Job mit ' + pz + ' % mehr Gehalt?',
+      text: 'Eine andere Firma bietet dir <strong>' + L.euro(neu) + ' statt ' + L.euro(s.gehalt) + '</strong> brutto im Monat. Mehr Gehalt heißt mehr Rentenpunkte: <strong>' +
+        L.zahlDe(L.punkteProJahr(neu * 12), 2) + ' statt ' + L.zahlDe(L.punkteProJahr(s.gehalt * 12), 2) + ' Punkte</strong> pro Jahr.',
+      hint: 'Das Risiko ist die Probezeit. Geht sie schief (im Spiel in ' + e.chance + ' Fällen), suchst du ein halbes Jahr neu und bleibst beim alten Gehalt.',
+      ja: 'Angebot annehmen', nein: 'Bleiben, wo ich bin' });
+  }
+  function schliesseStation(ja) {
+    if (!dlg) return; // kein Dialog offen: nichts tun
+    var d = dlg;
+    dlg = null;
+    if (d.typ === 'leben') lebenAntwort(d.e, ja);
+    else if (d.typ === 'bu') krankStart(ja);
+    else if (d.typ === 'job') {
+      if (!ja) sag('Du bleibst, wo du bist. Sicher – aber ohne Gehaltssprung.');
+      else if (Math.random() < d.e.risiko) {
+        s.faktor = Math.min(s.faktor, 0.5); s.zaehler.probe++; s.langsam = 1.2;
+        schweb('Probezeit nicht bestanden', FARBE.bad);
+        sag('Probezeit nicht bestanden: ein halbes Jahr Jobsuche, dieses Jahr gibt es nur halbe Punkte. Du bleibst beim alten Gehalt.');
+        effekt('schlecht');
+      } else {
+        s.gehalt = d.neu; s.zaehler.job++;
+        schweb('+' + d.pz + ' % Gehalt', FARBE.ok);
+        sag('Jobwechsel geglückt: ' + L.euro(s.gehalt) + ' im Monat. Ab jetzt sammelst du mehr Punkte pro Jahr.');
+        effekt('gut');
+      }
+    } else if (ja) {
+      s.pferd = true; s.pferdAb = Math.floor(s.pos); s.rate = +$('rate').value;
+      s.entsch.push({ alter: s.pferdAb, text: 'Aufs Pferd: ' + L.euro(s.rate) + ' im Monat in den Vorsorge-Topf 🐎' });
+      sag('Du reitest. Dein Vorsorge-Topf wächst jetzt jedes Jahr mit.');
+      effekt('gut');
+    } else {
+      sag('Du gehst zu Fuß weiter.');
+    }
+    $('station').hidden = true;
+    letzte = 0;
+    hud();
+    cv.focus({ preventScroll: true });
+  }
+  $('rate').addEventListener('input', function () { $('rateOut').textContent = L.euro(+this.value); });
+  $('stPferd').addEventListener('click', function () { schliesseStation(true); });
+  $('stFuss').addEventListener('click', function () { schliesseStation(false); });
+  $('station').addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var f = ($('stSpar').hidden ? [] : [$('rate')]).concat([$('stPferd'), $('stFuss')]), a = document.activeElement;
+    if (e.shiftKey && (a === f[0] || a === $('stTitel'))) { e.preventDefault(); f[2].focus(); }
+    else if (!e.shiftKey && a === f[2]) { e.preventDefault(); f[0].focus(); }
+  });
+
+  /* ---------- Steuerung ---------- */
+  function spur(d) {
+    if (!s || pausiert || $('spiel').hidden || !$('station').hidden || s.stopp > 0) return;
+    s.lane = Math.max(0, Math.min(2, s.lane + d));
+  }
+  function pause(an) {
+    pausiert = an == null ? !pausiert : an;
+    $('pause').setAttribute('aria-pressed', String(pausiert));
+    $('pause').textContent = pausiert ? 'Weiter' : 'Pause';
+    letzte = 0;
+    if (pausiert) { sag('Pause.'); male(); }
+  }
+  $('hoch').addEventListener('click', function () { spur(-1); });
+  $('runter').addEventListener('click', function () { spur(1); });
+  $('pause').addEventListener('click', function () { pause(); });
+  $('sprung').addEventListener('click', springe);
+  cv.addEventListener('pointerdown', function (e) {
+    var r = cv.getBoundingClientRect();
+    spur(e.clientY - r.top < r.height / 2 ? -1 : 1);
+    e.preventDefault();
+  });
+  document.addEventListener('keydown', function (e) {
+    if ($('spiel').hidden || !$('station').hidden) return;
+    var z = e.target && e.target.tagName;
+    if (z === 'INPUT' || z === 'TEXTAREA') return;
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') { spur(-1); e.preventDefault(); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') { spur(1); e.preventDefault(); }
+    else if ((k === ' ' || k === 'Spacebar') && z !== 'BUTTON') { springe(); e.preventDefault(); }
+    else if (k === 'p' || k === 'P' || k === 'Escape') { pause(); e.preventDefault(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (s && !$('spiel').hidden) pause(true);
+      musikStopp();
+      if (ton.ctx) { try { ton.ctx.suspend(); } catch (x) { /* egal */ } }
+    } else if (ton.an && ton.ctx) { tonWecken(); }
+    tonKnopf();
+  });
+
+  /* ---------- Zeichnen ---------- */
+  function groesse() {
+    var r = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    breite = Math.max(200, r.width); hoehe = Math.max(200, r.height);
+    cv.width = Math.round(breite * dpr); cv.height = Math.round(hoehe * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (s) male();
+  }
+  window.addEventListener('resize', groesse);
+
+  function yLane(l) { return hoehe * (0.46 + 0.2 * l); }
+  function rund(x, y, w, h, r) {
+    cx.beginPath();
+    cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
+    cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
+  }
+
+  function male() {
+    var pxJahr = Math.max(190, breite * 0.5), px = breite * 0.2;
+    var X = function (jahr) { return px + (jahr - s.pos) * pxJahr; };
+    var boden = hoehe * 0.27, i, x, y;
+
+    var g = cx.createLinearGradient(0, 0, 0, hoehe);
+    g.addColorStop(0, '#0a1730'); g.addColorStop(0.27, '#16305c'); g.addColorStop(0.271, '#102243'); g.addColorStop(1, '#0b1830');
+    cx.fillStyle = g; cx.fillRect(0, 0, breite, hoehe);
+
+    // Sterne
+    cx.fillStyle = 'rgba(236,211,145,.55)';
+    for (i = 0; i < 14; i++) cx.fillRect((i * 97 + 31) % breite, (i * 53 + 9) % Math.max(20, boden - 44), i % 3 ? 1.5 : 2.5, i % 3 ? 1.5 : 2.5);
+
+    // Hügel im Hintergrund (bewegen sich langsamer)
+    var versatz = ruhig ? 0 : (s.pos - START) * pxJahr * 0.18;
+    cx.fillStyle = '#1d3b6e';
+    cx.beginPath(); cx.moveTo(0, boden);
+    for (x = 0; x <= breite + 20; x += 20) cx.lineTo(x, boden - 22 - Math.sin((x + versatz) / 90) * 14 - Math.sin((x + versatz) / 37) * 5);
+    cx.lineTo(breite, boden); cx.closePath(); cx.fill();
+
+    // Spuren
+    cx.strokeStyle = 'rgba(255,255,255,.09)'; cx.lineWidth = 1; cx.setLineDash([10, 12]);
+    cx.lineDashOffset = (s.pos - START) * pxJahr;
+    for (i = 0; i < 2; i++) { y = (yLane(i) + yLane(i + 1)) / 2; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(breite, y); cx.stroke(); }
+    cx.setLineDash([]);
+
+    // Jahresmarken
+    cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+    for (i = Math.max(START, Math.floor(s.pos) - 1); i <= Math.min(ENDE, Math.floor(s.pos) + 5); i++) {
+      x = X(i); if (x < -40 || x > breite + 40) continue;
+      var gross = i % 5 === 0 || i === ENDE;
+      cx.fillStyle = gross ? FARBE.gold2 : 'rgba(159,176,200,.75)';
+      cx.fillRect(x - 1, boden - (gross ? 16 : 8), 2, gross ? 16 : 8);
+      cx.font = (gross ? '700 14px' : '600 11px') + ' system-ui,sans-serif';
+      cx.fillText(i === ENDE ? 'Ziel 67' : String(i), x, boden - (gross ? 22 : 12));
+    }
+    // Stationen und Ziel
+    [30, 45].forEach(function (a) {
+      if (s.station[a] && a !== Math.floor(s.pos)) return;
+      if (a === 45 && s.pferd) return;
+      x = X(a); if (x < -60 || x > breite + 60) return;
+      cx.strokeStyle = FARBE.gold; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(x, hoehe - 6); cx.lineTo(x, boden + 8); cx.stroke();
+      cx.fillStyle = FARBE.gold; rund(x - 4, boden + 2, 92, 22, 6); cx.fill();
+      cx.fillStyle = FARBE.navy; cx.font = '700 11px system-ui,sans-serif'; cx.textAlign = 'left';
+      cx.fillText('Werkzeug-Station', x + 2, boden + 17); cx.textAlign = 'center';
+    });
+    s.ereignisse.forEach(function (e) {
+      if (e.done || (e.typ === 'leben' && !lebenPasst(e))) return;
+      x = X(e.jahr); if (x < -150 || x > breite + 60) return;
+      var farbe = e.typ === 'job' || e.typ === 'leben' ? FARBE.gold : e.typ === 'krank' ? FARBE.bad : FARBE.infl;
+      var txt = e.typ === 'leben' ? e.d.kurz : e.typ === 'job' ? 'Jobangebot' : e.typ === 'krank' ? 'Schwere Krankheit' : 'Inflation';
+      if (e.typ === 'krank' || e.typ === 'inflation') { // Wand über alle Spuren: hier kommt niemand vorbei
+        cx.fillStyle = e.typ === 'krank' ? 'rgba(239,107,91,.25)' : 'rgba(240,160,75,.22)';
+        cx.fillRect(x - 10, boden + 2, 20, hoehe - boden);
+      }
+      cx.strokeStyle = farbe; cx.lineWidth = 3;
+      cx.beginPath(); cx.moveTo(x, hoehe - 6); cx.lineTo(x, boden + 8); cx.stroke();
+      cx.font = '700 11px system-ui,sans-serif';
+      var bw = cx.measureText(txt).width + 12;
+      cx.fillStyle = farbe; rund(x - 4, boden + 2, bw, 22, 6); cx.fill();
+      cx.fillStyle = FARBE.navy; cx.textAlign = 'left';
+      cx.fillText(txt, x + 2, boden + 17); cx.textAlign = 'center';
+    });
+    x = X(ENDE);
+    if (x < breite + 60) {
+      cx.fillStyle = 'rgba(236,211,145,.16)'; cx.fillRect(x, boden, 60, hoehe - boden);
+      cx.strokeStyle = FARBE.gold2; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x, hoehe); cx.lineTo(x, boden); cx.stroke();
+    }
+
+    // Ereignisse
+    cx.font = '700 12.5px system-ui,sans-serif'; cx.textBaseline = 'middle';
+    for (i = 0; i < s.items.length; i++) {
+      var it = s.items[i]; if (it.weg) continue;
+      x = X(it.jahr); if (x < -90 || x > breite + 90) continue;
+      var t = TYPEN[it.typ], w = cx.measureText(t.text).width + 30, h = 32;
+      y = yLane(it.lane) - 4;
+      cx.fillStyle = t.gut ? '#123a2a' : '#42191c';
+      cx.strokeStyle = t.gut ? FARBE.ok : FARBE.bad; cx.lineWidth = 2;
+      rund(x - w / 2, y - h / 2, w, h, 10); cx.fill(); cx.stroke();
+      // Form zusätzlich zur Farbe: Plus = gut, Kreuz = Hindernis
+      cx.beginPath();
+      if (t.gut) { cx.moveTo(x - w / 2 + 9, y); cx.lineTo(x - w / 2 + 19, y); cx.moveTo(x - w / 2 + 14, y - 5); cx.lineTo(x - w / 2 + 14, y + 5); }
+      else { cx.moveTo(x - w / 2 + 10, y - 4); cx.lineTo(x - w / 2 + 18, y + 4); cx.moveTo(x - w / 2 + 18, y - 4); cx.lineTo(x - w / 2 + 10, y + 4); }
+      cx.stroke();
+      cx.fillStyle = t.gut ? '#c9f3de' : '#ffd5cf'; cx.textAlign = 'left';
+      cx.fillText(t.text, x - w / 2 + 23, y + 1); cx.textAlign = 'center';
+    }
+
+    // Spielfigur
+    y = hoehe * (0.46 + 0.2 * s.laneY) + 10;
+    var wipp = ruhig || pausiert || s.stopp > 0 ? 0 : Math.sin(s.t * (s.pferd ? 13 : 9));
+    cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.ellipse(px, y + 2, s.pferd ? 26 : 12, 4, 0, 0, 6.3); cx.fill();
+    cx.lineCap = 'round';
+    if (inLuft()) y -= Math.sin(Math.PI * (s.pos - s.sprungVon) / SPRUNG_WEITE) * (ruhig ? 30 : 46); // Sprungbogen
+    cx.save(); cx.translate(px, y); cx.scale(1.35, 1.35); cx.translate(-px, -y);
+    if (s.pferd) {
+      var hy = y - 20 - Math.abs(wipp) * 2;
+      cx.strokeStyle = '#a9853a'; cx.lineWidth = 4;
+      [[-14, wipp], [-8, -wipp], [10, -wipp], [16, wipp]].forEach(function (b) { cx.beginPath(); cx.moveTo(px + b[0], hy + 6); cx.lineTo(px + b[0] + b[1] * 5, y); cx.stroke(); });
+      cx.fillStyle = FARBE.gold; cx.beginPath(); cx.ellipse(px, hy, 22, 10, 0, 0, 6.3); cx.fill();
+      cx.beginPath(); cx.moveTo(px + 14, hy - 4); cx.lineTo(px + 26, hy - 22); cx.lineTo(px + 36, hy - 17); cx.lineTo(px + 33, hy - 11); cx.lineTo(px + 26, hy - 12); cx.lineTo(px + 20, hy + 2); cx.closePath(); cx.fill();
+      cx.strokeStyle = '#a9853a'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(px - 21, hy - 3); cx.quadraticCurveTo(px - 32, hy + 2, px - 29, hy + 12); cx.stroke();
+      cx.strokeStyle = FARBE.text; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(px - 2, hy - 8); cx.lineTo(px, hy - 24); cx.stroke();
+      cx.beginPath(); cx.moveTo(px, hy - 20); cx.lineTo(px + 12, hy - 14); cx.stroke();
+      cx.fillStyle = FARBE.text; cx.beginPath(); cx.arc(px + 1, hy - 31, 6, 0, 6.3); cx.fill();
+    } else {
+      cx.strokeStyle = FARBE.text; cx.lineWidth = 4;
+      cx.beginPath(); cx.moveTo(px, y - 16); cx.lineTo(px + wipp * 7, y); cx.moveTo(px, y - 16); cx.lineTo(px - wipp * 7, y); cx.stroke();
+      cx.beginPath(); cx.moveTo(px, y - 16); cx.lineTo(px + 1, y - 32); cx.stroke();
+      cx.beginPath(); cx.moveTo(px + 1, y - 29); cx.lineTo(px + 1 - wipp * 7, y - 19); cx.moveTo(px + 1, y - 29); cx.lineTo(px + 1 + wipp * 7, y - 19); cx.stroke();
+      cx.fillStyle = FARBE.text; cx.beginPath(); cx.arc(px + 2, y - 39, 6.5, 0, 6.3); cx.fill();
+    }
+    cx.restore();
+    if (s.langsam > 0) { cx.fillStyle = FARBE.bad; cx.font = '700 12px system-ui,sans-serif'; cx.fillText('gebremst', px, y - (s.pferd ? 86 : 70)); }
+
+    // Schwebende Zahlen
+    cx.font = '800 15px system-ui,sans-serif';
+    for (i = 0; i < s.schweb.length; i++) {
+      var f = s.schweb[i];
+      cx.globalAlpha = Math.max(0, 1 - f.t / 1.4);
+      cx.fillStyle = f.farbe;
+      cx.fillText(f.text, px + 62, y - 46 - i * 18 - (ruhig ? 0 : f.t * 22));
+    }
+    cx.globalAlpha = 1;
+
+    if (s.blitz && s.stopp <= 0) { // Preisschub
+      var bl = Math.max(0, 1 - s.blitz.t / 1.8);
+      if (!ruhig) { cx.fillStyle = 'rgba(240,160,75,' + (0.28 * bl).toFixed(3) + ')'; cx.fillRect(0, 0, breite, hoehe); }
+      cx.globalAlpha = Math.min(1, bl * 2.5); cx.fillStyle = FARBE.infl; cx.textAlign = 'center';
+      cx.font = '800 ' + (breite < 420 ? 19 : 24) + 'px system-ui,sans-serif';
+      cx.fillText('Inflation: Preise +10 %', breite / 2, hoehe * 0.14);
+      cx.globalAlpha = 1;
+    }
+    if (s.stopp > 0) { // schwere Krankheit
+      var my = hoehe * 0.3, lw = Math.min(260, breite - 60), anteil = 1 - s.stopp / s.stoppMax;
+      cx.fillStyle = s.bu ? 'rgba(8,40,30,.72)' : 'rgba(52,16,20,.72)'; cx.fillRect(0, 0, breite, hoehe);
+      cx.fillStyle = s.bu ? '#c9f3de' : '#ffd5cf'; cx.textAlign = 'center';
+      cx.font = '800 ' + (breite < 420 ? 21 : 26) + 'px system-ui,sans-serif';
+      cx.fillText(s.bu ? 'Deine BU zahlt' : 'Schwere Krankheit', breite / 2, my);
+      cx.font = '600 ' + (breite < 420 ? 13.5 : 15) + 'px system-ui,sans-serif';
+      cx.fillText(s.bu ? 'Du fällst aus – deine Vorsorge läuft weiter' : 'Du fällst 18 Monate aus – keine Rentenpunkte', breite / 2, my + 28);
+      cx.fillStyle = 'rgba(255,255,255,.2)'; rund(breite / 2 - lw / 2, my + 48, lw, 10, 5); cx.fill();
+      cx.fillStyle = s.bu ? FARBE.ok : FARBE.bad; rund(breite / 2 - lw / 2, my + 48, Math.max(10, lw * anteil), 10, 5); cx.fill();
+      cx.fillStyle = s.bu ? '#c9f3de' : '#ffd5cf'; cx.font = '600 12.5px system-ui,sans-serif';
+      cx.fillText(s.bu ? 'Keine Punkte verloren.' : 'Mit einer BU wäre deine Vorsorge weitergelaufen.', breite / 2, my + 80);
+    }
+
+    if (pausiert) {
+      cx.fillStyle = 'rgba(4,10,22,.6)'; cx.fillRect(0, 0, breite, hoehe);
+      cx.fillStyle = FARBE.text; cx.font = '800 22px system-ui,sans-serif'; cx.fillText('Pause', breite / 2, hoehe / 2);
+    }
+  }
+
+  /* ---------- Ende ---------- */
+  function beende(ohneSpiel) {
+    cancelAnimationFrame(raf);
+    if (ohneSpiel) {
+      s = neuerLauf();
+      for (var j = START; j < ENDE; j++) s.jahre.push({ brutto: s.gehalt * 12, faktor: 1 });
+    } else {
+      while (s.jahre.length < ENDE - START) s.jahre.push({ brutto: s.gehalt * 12, faktor: 1 }); // Sprung zum Ergebnis
+    }
+    ergebnis = { leben: L.berufsleben({ jahre: s.jahre, kinder: s.kinder }), pferd: s.pferd,
+                 ab: s.pferd ? s.pferdAb : BEISPIEL_AB, rate: s.pferd ? s.rate : BEISPIEL_RATE,
+                 zaehler: s.zaehler, kinder: s.kinder, ohneSpiel: !!ohneSpiel,
+                 kaufkraft: s.kaufkraft, infl: s.infl, schwerVerlust: s.schwerVerlust, bu: s.bu, spruenge: s.spruenge,
+                 modus: s.modus, immo: s.immo, lasten: s.pferd ? s.lasten : [], entsch: s.entsch };
+    zeig('ende');
+    zeigEnde();
+    $('endeTitel').focus({ preventScroll: true });
+  }
+
+  function zeigEnde() {
+    var e = ergebnis, lb = e.leben, z = e.zaehler;
+    $('formel').innerHTML = '<b>' + L.zahlDe(lb.punkte, 1) + ' Punkte</b> × 42,52 € = <b>' + L.euro(lb.brutto, 2) + '</b> brutto im Monat';
+    var teile = [];
+    if (e.kinder) teile.push(e.kinder + ' × Kinderzeit (+' + lb.kinderPunkte + ' Punkte)');
+    if (z.plus) teile.push(z.plus + ' × Weiterbildung');
+    if (z.job) teile.push(z.job + ' × Jobwechsel geglückt');
+    if (z.probe) teile.push(z.probe + ' × Probezeit nicht bestanden');
+    if (z.teilzeit) teile.push(z.teilzeit + ' Jahr' + (z.teilzeit > 1 ? 'e' : '') + ' Teilzeit');
+    if (z.kurz) teile.push(z.kurz + ' Jahr' + (z.kurz > 1 ? 'e' : '') + ' Kurzarbeit');
+    if (z.schwer) teile.push('eine schwere Krankheit (deine Antwort: ' + (e.bu ? 'mit BU' : 'ohne BU') + ')');
+    if (e.spruenge) teile.push(e.spruenge + ' × gesprungen');
+    if (e.infl) teile.push(e.infl + ' × Inflation');
+    if (z.krank) teile.push(z.krank + ' × lange krank');
+    if (z.ohnejob) teile.push(z.ohnejob + ' Jahr' + (z.ohnejob > 1 ? 'e' : '') + ' ohne Job');
+    $('verlauf').textContent = e.ohneSpiel
+      ? '42 Arbeitsjahre ohne Unterbrechung, ohne Kinderzeit.'
+      : 'Dein Weg: 42 Jahre' + (teile.length ? ', darin ' + teile.join(', ') + '.' : ' ohne Unterbrechung.');
+
+    $('krankSatz').hidden = !z.schwer;
+    $('krankSatz').textContent = !z.schwer ? '' : e.bu
+      ? 'Schwere Krankheit: Du hast „Ja, ich habe eine BU“ gewählt – darum hast du im Spiel keine Punkte verloren. Ob deine echte BU im Ernstfall reicht, zeigt nur ein Blick in deinen Vertrag.'
+      : 'Schwere Krankheit: Du hast „keine BU“ gewählt. Das hat dich ' + L.zahlDe(e.schwerVerlust, 1) + ' Punkte gekostet – ' + L.euro(L.renteAusPunkten(e.schwerVerlust)) +
+        ' weniger Rente im Monat, ein Leben lang. Im echten Leben fehlt in so einer Zeit vor allem dein Einkommen. Mit einer BU wäre deine Vorsorge weitergelaufen.';
+
+    var wunschHeute = +$('wunsch').value;
+    $('wunschOut').textContent = L.euro(wunschHeute);
+    var wunsch = wunschHeute / e.kaufkraft; // Preisschübe aus dem Lauf eingerechnet
+    $('inflSatz').hidden = !e.infl;
+    $('inflSatz').textContent = e.infl
+      ? 'Inflation in deinem Lauf: ' + e.infl + ' × Preisschub mit ' + (e.infl > 1 ? 'je ' : '') + '+10 %. Was heute ' + L.euro(wunschHeute) + ' kostet, kostet dann ' + L.euro(wunsch) + ' – mit diesem Betrag ist die Lücke gerechnet.'
+      : '';
+    var rNetto = L.netto(lb.brutto);
+    var lFuss = L.luecke(wunsch, rNetto);
+    var sim = topf(e.ab, ENDE, e.rate, e.lasten, szenario);
+    var ausTopf = L.monatAusKapital(sim.endkapital, W.entnahmeJahre);
+    var lPferd = L.luecke(wunsch, rNetto + ausTopf);
+
+    $('fNetto').textContent = L.euro(rNetto);
+    $('pNetto').textContent = L.euro(rNetto);
+    $('fLuecke').textContent = lFuss > 0 ? L.euro(lFuss) : 'keine';
+    $('fLuecke').className = lFuss > 0 ? 'gap' : 'zu';
+    $('pTopf').textContent = '+ ' + L.euro(ausTopf);
+    $('pLuecke').textContent = lPferd > 0 ? L.euro(lPferd) : 'geschlossen';
+    $('pLuecke').className = lPferd > 0 ? 'gap' : 'zu';
+    $('pInfo').textContent = (e.pferd ? 'Dein Weg: ' : 'Beispiel: ') + L.euro(e.rate) + ' im Monat ab ' + e.ab;
+    $('topfSatz').textContent = 'Vorsorge-Topf mit 67 im ' + L.zahlDe(szenario * 100) + '-%-Szenario: ' + L.euro(sim.endkapital) +
+      ' – davon ' + L.euro(sim.eingezahlt) + ' selbst eingezahlt und ' + L.euro(sim.endErtrag) +
+      ' Erträge (Zinseszins). Verteilt auf 25 Jahre sind das ' + L.euro(ausTopf) + ' im Monat. Beispielrechnung, keine Garantie.';
+
+    // Lebensspiel: Entscheidungen und was sie bewirkt haben
+    $('lebenKarte').hidden = e.modus !== 'leben';
+    if (e.modus === 'leben') {
+      var summe = 0;
+      $('entschListe').innerHTML = e.entsch.map(function (x) {
+        if (x.text) return '<li><b>' + x.alter + '</b><span>' + x.text + '</span></li>';
+        var jahre = Math.min(x.d.jahre, ENDE - x.alter), kosten = jahre * 12 * x.d.kosten;
+        if (x.ja) summe += kosten;
+        return '<li><b>' + x.alter + '</b><span>' + x.d.name + ': ' + (x.ja ? 'Ja → ' + L.euro(x.d.kosten) + ' × ' + jahre + ' Jahr' + (jahre > 1 ? 'e' : '') + ' = <strong>' + L.euro(kosten) + '</strong>' : 'Nein → ' + x.d.neinKurz) + '</span></li>';
+      }).join('') || '<li><b>–</b><span>Keine Entscheidung getroffen.</span></li>';
+      var satz = 'Fürs Leben ausgegeben: ' + L.euro(summe) + '.';
+      if (e.pferd && summe > 0) satz += ' Dein Topf mit 67: ' + L.euro(sim.endkapital) + ' statt ' + L.euro(topf(e.ab, ENDE, e.rate, [], szenario).endkapital) + '. Das Leben kostet – mit einem Plan geht beides.';
+      satz += e.immo ? ' Mit Immobilie wohnst du im Alter mietfrei und kannst bis 85 weitersparen: dann ' + L.euro(topf(e.ab, 85, e.rate, e.lasten, szenario).endkapital) + '.'
+                     : ' Ohne Immobilie zahlst du auch im Alter Miete – gespart wird bis 67.';
+      $('lebenSatz').textContent = satz;
+    }
+  }
+
+  $('wunsch').addEventListener('input', zeigEnde);
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () {
+      szenario = +b.getAttribute('data-sz');
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      zeigEnde();
+    });
+  });
+
+  $('los').addEventListener('click', starte);
+  $('ohne').addEventListener('click', function () { beende(true); });
+  $('abk').addEventListener('click', function () { beende(false); });
+  $('nochmal').addEventListener('click', function () { zeig('start'); $('gehalt').focus(); });
+
+  window.__rentenweg = { zustand: function () { return s; }, ergebnis: function () { return ergebnis; },
+    ton: function () { return { an: ton.an, zustand: ton.ctx ? ton.ctx.state : "kein Kontext", schritt: ton.schritt, laeuft: !!ton.timer }; } }; // nur zum Testen
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vorsorge-Rechner – was wird aus deinem Geld? | Tommy Toppmöller</title>
+<meta name="description" content="Tipp deine Zahlen ein und sieh sofort, was aus deinem Monatsbeitrag werden kann – mit Diagramm und Tabelle Jahr für Jahr. Beispielrechnung, die Rendite ist eine Annahme.">
+<meta name="theme-color" content="#0b1830">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --navy:#0b1830; --navy2:#13284d; --navy3:#0e2040; --gold:#c9a24a; --gold2:#ecd391;
+  --text:#eef2f8; --muted:#9fb0c8; --ok:#4fc38a; --bad:#ef6b5b; --line:rgba(255,255,255,.12);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--text);
+  background:radial-gradient(900px 500px at 85% -10%,#1b3766 0%,transparent 60%),var(--navy);line-height:1.5;font-size:16px;min-height:100vh}
+a{color:var(--gold2)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--gold2);color:var(--navy);padding:8px 12px;border-radius:8px}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+header{padding:16px 0 4px}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.brand a{color:var(--text);text-decoration:none;font-weight:700}
+.brand a b{color:var(--gold2);font-weight:700}
+@media (max-width:420px){.brand a b{display:none}}
+.brand .back{color:var(--muted);font-weight:600}
+h1{font-size:clamp(28px,7vw,42px);line-height:1.1;letter-spacing:-.02em;margin:16px 0 6px;font-weight:800;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold2)}
+h2{font-size:20px;line-height:1.25;margin:0 0 10px;font-weight:800}
+p{margin:0 0 10px}
+.lead{color:var(--muted);font-size:16.5px}
+.layout{display:grid;gap:16px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+.layout>*{min-width:0}
+@media (min-width:1000px){.layout{grid-template-columns:340px minmax(0,1fr);align-items:start}.eingabe{position:sticky;top:12px}}
+.card{background:var(--navy2);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;min-width:0}
+.card + .card{margin-top:16px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+label.f{display:block;font-size:13.5px;font-weight:600;min-width:0}
+label.f span{display:block;margin-bottom:4px;line-height:1.3}
+.inp{position:relative}
+.inp input{width:100%;min-height:46px;padding:10px 30px 10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:#0a1730;color:var(--text);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.inp i{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--muted);font-size:14px;pointer-events:none}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.wahl{display:grid;gap:8px;margin-bottom:10px}
+.wahl label{display:flex;gap:10px;align-items:center;min-height:46px;padding:8px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;font-size:14.5px;font-weight:600;cursor:pointer}
+.wahl input{accent-color:var(--gold);width:20px;height:20px;flex:none}
+.wahl label:has(input:checked){border-color:var(--gold2);background:rgba(236,211,145,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;font:inherit;font-weight:700;font-size:15.5px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#0b1830}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border-color:rgba(255,255,255,.28)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+.wow{font-size:clamp(40px,12vw,64px);font-weight:800;line-height:1.05;color:var(--gold2);font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:0 0 12px;overflow-wrap:anywhere}
+.saeulenBox{background:#fff;border-radius:12px;padding:6px 6px 2px;margin-top:6px}
+.saeulenBox svg{width:100%;height:auto;display:block}
+.haken{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:4px 0 10px;font-weight:700}
+.haken label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.haken input{width:18px;height:18px;accent-color:var(--gold)}
+.haken label.aus{opacity:.45;cursor:not-allowed}
+.haken select{font:inherit;font-weight:700;border-radius:8px;padding:3px 6px;border:1px solid var(--line);background:var(--navy3);color:var(--text)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.5);margin-right:5px;vertical-align:-1px}
+.kz{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:640px){.kz{grid-template-columns:repeat(4,1fr)}}
+.k{background:var(--navy3);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.k span{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+.k b{display:block;font-size:clamp(18px,4.8vw,23px);font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}
+.k b.plus{color:var(--ok)}.k b.gap{color:var(--bad)}
+.fazit{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:15px}
+.fazit strong{color:var(--gold2)}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 6px;padding:0;list-style:none}
+.legende i{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legende i.l{height:0;border-top:3px solid;border-radius:0}
+#dia{width:100%}
+#dia svg{display:block;width:100%;height:auto;overflow:visible}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:800;white-space:nowrap;background:var(--ok);color:#06231a}
+
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:normal;line-height:1.25;vertical-align:bottom;text-overflow:clip}
+th:first-child,td:first-child{text-align:left;width:48px}
+th.gw,td.gw{width:80px}
+th:last-child,td:last-child{width:190px}
+.zw{display:flex;gap:6px;justify-content:flex-end}
+.zw>*{width:86px;flex:none}
+th .zw>*{text-align:right}
+td input{width:86px;min-height:38px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:#0a1730;color:var(--text);font:inherit;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+td input::placeholder{color:rgba(159,176,200,.6);font-weight:400}
+td input.voll{border-color:var(--gold2);background:rgba(236,211,145,.1)}
+td.gw{color:var(--muted)}
+tr.s50 td{font-weight:800}
+tr.s50 td.gw{color:var(--ok)}
+tr.m100 td{font-weight:800;background:rgba(236,211,145,.2);color:var(--gold2);border-bottom-color:rgba(236,211,145,.55)}
+tr.m100 td:first-child{box-shadow:inset 5px 0 0 var(--gold2)}
+tr.hev td{background:rgba(79,195,138,.2)}
+tr.hev td.gw{color:#d6f7e6}
+tr.hev.s50 td.gw{color:#fff}
+tr.hev.m100 td{background:rgba(79,195,138,.2);color:var(--gold2);box-shadow:inset 0 2px 0 var(--gold2),inset 0 -2px 0 var(--gold2)}
+tr.hev.m100 td:first-child{box-shadow:inset 5px 0 0 var(--gold2),inset 0 2px 0 var(--gold2),inset 0 -2px 0 var(--gold2)}
+tr.ende td{border-bottom:3px solid var(--gold2)}
+tr.nach td{color:#dbe5f1}
+tr.nach.m100 td{color:var(--gold2)}
+.kurzM{display:none}
+#alle{margin-top:12px;width:100%}
+@media (min-width:700px){#alle{display:none}}
+@media (max-width:699px){
+  table:not(.alle) tr.nb{display:none}
+  .nurBreit,.eu,.lang{display:none}
+  .kurzM{display:inline}
+  table{font-size:11.5px}
+  th{font-size:10.5px}
+  th,td{padding:6px 2px}
+  th:first-child,td:first-child{width:30px}
+  th.gw,td.gw{width:56px}
+  td:first-child{padding-left:7px}
+  th:nth-child(4),td:nth-child(4){width:40px}
+  th:nth-child(5),td:nth-child(5){width:52px}
+  th{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+  th:last-child,td:last-child{width:66px}
+  .zw{flex-direction:column;gap:4px;align-items:flex-end}
+  .zw>*{width:62px}
+  td input{width:62px;min-height:34px;padding:4px 4px}
+}
+.steuer{border:1px solid rgba(79,195,138,.5);background:rgba(79,195,138,.1);border-radius:14px;padding:12px 14px;margin:0 0 14px;color:var(--text);font-size:13.5px}
+.steuer b{display:block;margin-bottom:4px;font-size:14.5px}
+.steuer ul{margin:0;padding-left:18px}
+.steuer li{margin-bottom:3px}
+.steuer .gruen{color:var(--ok);font-weight:800}
+footer{padding:22px 0 34px;color:var(--muted);font-size:13px}
+footer a{color:var(--muted)}
+[hidden]{display:none!important}
+[tabindex="-1"]:focus{outline:none}
+</style>
+</head>
+<body>
+<a class="skip" href="#ergebnis">Zum Ergebnis springen</a>
+<header>
+  <div class="wrap brand">
+    <a href="../#extras">Tommy Toppmöller <b>· Vorsorge &amp; Förderungen</b></a>
+    <a class="back" href="rentenweg.html">Zum Spiel</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Was wird aus <em>deinem Geld?</em></h1>
+  <p class="lead">Zahlen eintippen – Ergebnis sofort.</p>
+
+  <div class="layout">
+    <form class="card eingabe" id="form" novalidate onsubmit="return false" aria-label="Deine Angaben">
+      <div class="grid2">
+        <label class="f"><span>Dein Alter</span><div class="inp"><input id="alter" type="number" inputmode="numeric" min="18" max="66" step="1" value="35"><i>J.</i></div></label>
+        <label class="f"><span>Rendite % p. a.</span><div class="inp"><input id="rendite" type="number" inputmode="decimal" min="-10" max="20" step="0.5" value="8"><i>%</i></div></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Brutto im Monat</span><div class="inp"><input id="brutto" type="number" inputmode="numeric" min="0" max="20000" step="50" value="3500"><i>€</i></div></label>
+        <label class="f"><span>Netto im Monat</span><div class="inp"><input id="netto" type="number" inputmode="numeric" min="0" max="20000" step="50" value="2350"><i>€</i></div></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Berufsstart mit</span><div class="inp"><input id="berufsstart" type="number" inputmode="numeric" min="15" max="50" step="1" value="25"><i>J.</i></div></label>
+        <label class="f"><span>Monatsbeitrag</span><div class="inp"><input id="rate" type="number" inputmode="numeric" min="0" max="10000" step="10" value="200"><i>€</i></div></label>
+      </div>
+      <label class="f" style="margin-bottom:10px"><span>Kinder – Geburtsjahre (optional)</span><div class="inp"><input id="kinder" type="text" inputmode="numeric" placeholder="z. B. 2015, 2018"></div></label>
+      <label class="f" style="margin-bottom:10px"><span>Schon vorhanden</span><div class="inp"><input id="start" type="number" inputmode="numeric" min="0" max="5000000" step="500" value="5000"><i>€</i></div></label>
+      <div class="wahl">
+        <label><input type="checkbox" id="vlAn">VL (vermögenswirksame Leistungen)</label>
+      </div>
+      <div id="vlFeld" hidden style="margin-bottom:10px">
+        <label class="f"><span>VL im Monat</span><div class="inp"><input id="vl" type="number" inputmode="numeric" min="0" max="500" step="1" value="40"><i>€</i></div></label>
+      </div>
+      <div class="wahl">
+        <label><input type="checkbox" id="dynAn">Beitragsdynamik</label>
+      </div>
+      <div id="dynFeld" hidden style="margin-bottom:10px">
+        <label class="f"><span>% pro Jahr</span><div class="inp"><input id="dyn" type="number" inputmode="decimal" min="1" max="10" step="0.5" value="5"><i>%</i></div></label>
+        <p class="hint">Dein Beitrag steigt ab dem 2. Jahr jedes Jahr, bis zum Sparende.</p>
+      </div>
+      <div class="wahl" style="margin-bottom:0">
+        <label><input type="checkbox" id="immo">Ich habe eine Immobilie</label>
+      </div>
+      <p class="hint" id="bisHint"></p>
+    </form>
+
+    <div id="ergebnis" tabindex="-1">
+      <section class="card" aria-labelledby="wowL">
+        <p class="eyebrow" id="wowL">Dein Geld mit 67</p>
+        <p class="wow" id="wow" role="status" aria-live="polite"></p>
+        <div class="kz">
+          <div class="k"><span>Selbst eingezahlt</span><b id="kEin"></b></div>
+          <div class="k"><span>So viel Rendite mehr</span><b id="kPlus" class="plus"></b></div>
+          <div class="k"><span>Deine Rente netto (ca.)</span><b id="kRente"></b></div>
+          <div class="k"><span>Deine Lücke im Monat</span><b id="kLuecke"></b></div>
+        </div>
+        <p class="fazit" id="fazit"></p>
+      </section>
+
+      <section class="card" aria-labelledby="lueT">
+        <h2 id="lueT">Deine Rentenlücke</h2>
+        <div class="haken">
+          <label id="kezL"><input type="checkbox" id="kez">Kindererziehungszeiten</label>
+          <label><input type="checkbox" id="foe">Zulagen-Rente</label>
+          <select id="art" aria-label="Riester oder Altersvorsorgedepot"><option value="riester">Riester</option><option value="avd">AVD (ab 2027)</option></select>
+        </div>
+        <div class="saeulenBox" id="saeulen" role="img" aria-label="Säulen: Nettogehalt, Wunschrente, Rente und Rentenlücke"></div>
+        <ul class="leg" aria-hidden="true">
+          <li><i style="background:#13284d"></i>Netto heute</li><li><i style="background:#c9a24a"></i>Wunschrente (80 %)</li>
+          <li><i style="background:#1f6f7a"></i>Gesetzliche Rente</li><li><i style="background:#5aa7b0"></i>Kindererziehungszeiten</li>
+          <li><i style="background:#2e9b6a"></i>Riester/AVD ohne Rendite</li><li><i style="background:#d64545"></i>Lücke</li>
+        </ul>
+        <p class="hint">Heutige Werte, als ob du heute in Rente gehst und seit dem Berufsstart durchgehend eingezahlt hast – ohne Rentenerhöhungen und Inflation. Riester/AVD: nur dein Beitrag (4 % vom Brutto) und die Zulagen bis 67, ohne Rendite.</p>
+      </section>
+
+      <section class="card" aria-labelledby="diaT">
+        <h2 id="diaT">So wächst dein Geld</h2>
+        <ul class="legende" aria-hidden="true">
+          <li><i style="background:#5d7fb4"></i>Selbst eingezahlt</li>
+          <li><i class="l" style="border-color:#ecd391"></i>Wert mit Rendite</li>
+          <li><i style="background:#ecd391;width:10px;border-radius:50%"></i>je 100.000 € mehr</li>
+          <li><i style="background:#4fc38a;width:9px;height:9px;transform:rotate(45deg);border-radius:1px"></i>Gewinn +50 %, +100 % …</li>
+          <li><i style="background:rgba(79,195,138,.35)"></i>Steuervorteil (siehe unten)</li>
+        </ul>
+        <div id="dia"></div>
+        <ul class="chips" id="chips"></ul>
+        <p class="hint" id="diaHint"></p>
+      </section>
+
+      <section class="card" aria-labelledby="tabT">
+        <h2 id="tabT">Jahr für Jahr</h2>
+        <p class="hint" style="margin:0 0 8px">Rendite %: nur für dieses eine Jahr. +/−: extra einzahlen oder entnehmen.</p>
+        <table id="tab"></table>
+        <button type="button" class="btn btn-ghost" id="alle" aria-pressed="false">Alle Jahre zeigen</button>
+      </section>
+
+      <section class="card">
+        <h2>Welcher Weg passt zu dir?</h2>
+        <div class="row">
+          <a class="btn btn-gold" href="../#extras">Mit Tommy durchgehen</a>
+          <a class="btn btn-ghost" href="rentenweg.html">Zum Rentenweg-Spiel</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="steuer">
+      <b>Steuervorteil bei Auszahlung als Kapital:</b>
+      <ul>
+        <li>15 % des Gewinns sind steuerfrei (Teilfreistellung).</li>
+        <li>Auszahlung vor 62 oder vor 12 Jahren Laufzeit: Auf den Rest fällt Abgeltungsteuer an (25 % + Soli + ggf. Kirchensteuer).</li>
+        <li><span class="gruen">Ab 62 und nach 12 Jahren (grün):</span> Halbeinkünfteverfahren. Nur 50 % des Rests werden mit deinem persönlichen Steuersatz versteuert.</li>
+        <li>Allgemeine Hinweise, keine Steuerberatung.</li>
+      </ul>
+    </div>
+    <p>Kosten sind eingeplant und mitgerechnet, die Werte können je nach Angaben und Tarif abweichen. Die Rendite ist eine Annahme, keine Zusage.</p>
+    <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+  </div>
+</footer>
+
+<script>
+/*LOGIK-START*/
+/* Vorsorge-Logik – gemeinsame Rechenfunktionen für rentenpunkte-spiel.html und vorsorge-rechner.html.
+   Quelle der Werte: wissensbasis/01_Gesetzliche_Rente_V0800.md, Recht/R1 (Stand 2026).
+   Diese Datei ist die Quelle; sie ist in beide HTML-Seiten eingebettet (node vorsorge-test.js --sync). */
+(function (root) {
+  'use strict';
+
+  var WERTE = {
+    stand: 2026,
+    rentenwert: 42.52,            // € je Entgeltpunkt und Monat (01, Kennzahlen 2026)
+    durchschnittsentgelt: 51944,  // € brutto/Jahr = 1 Punkt (01, R1)
+    bbgJahr: 101400,              // Beitragsbemessungsgrenze RV (01, R1) – mehr zählt nicht
+    regelalter: 67,
+    abschlagMonat: 0.003,         // −0,3 % je Monat früher (01)
+    abschlagMax: 0.144,           // höchstens −14,4 % (01)
+    zuschlagMonat: 0.005,         // +0,5 % je Monat später (01)
+    punkteJeKind: 3,              // Kindererziehungszeit, Kinder ab 1992 (01, V0800)
+    punkteJeKindVor1992: 2.5,     // Kinder vor 1992 laut Schulung (01) – Prüfhinweis GRV-2 (Mütterrente III)
+    wunschAnteil: 0.80,           // Wunschrente = 80 % vom heutigen Netto (Tommy 18.11.2026, wie DIF)
+    abzugFoerderrente: 0.08,      // Annahme: Riester/AVD-Rente nur Steuer, keine KV/PV in der KVdR (02)
+    riester: { grund: 175, kindVor2008: 185, kindAb2008: 300, einsteiger: 200, sockel: 60, quote: 0.04, hoechst: 2100 },   // 02, Stand 2026
+    avd: { mindest: 120, grenze: 1800, kind: 300, einsteiger: 200, gering: 175, geringBis: 26250 },                          // 02, ab 2027 – Prüfhinweis RIE-1
+    kindergeldBis: 25,            // Kinderzulage, solange Kindergeld (max. bis 25) (02)
+    sozialabgabenRente: 0.1215,   // Faustwert KV/PV in der Rente (01)
+    abzugPauschal: 0.20,          // Annahme: 12,15 % KV/PV + rund 8 % Steuer
+    entnahmeJahre: 25,            // Annahme
+    szenarien: [0.03, 0.05, 0.07] // Szenarien, keine Zusage (99_Pruefhinweise INV-1)
+  };
+
+  function zahl(x, ersatz) {
+    x = Number(x);
+    return isFinite(x) ? x : (ersatz || 0);
+  }
+
+  /* Punkte für ein Jahr: Bruttojahresgehalt ÷ Durchschnittsentgelt, gedeckelt bei der BBG.
+     faktor: Anteil des Jahres, der zählt (Teilzeit 0,5 usw.). */
+  function punkteProJahr(bruttoJahr, faktor) {
+    var f = faktor == null ? 1 : zahl(faktor, 1);
+    var b = Math.min(Math.max(zahl(bruttoJahr) * f, 0), WERTE.bbgJahr);
+    return b / WERTE.durchschnittsentgelt;
+  }
+
+  function renteAusPunkten(punkte) {
+    return zahl(punkte) * WERTE.rentenwert;
+  }
+
+  /* Zugangsfaktor: Abschlag bei früherem, Zuschlag bei späterem Rentenbeginn. */
+  function zugangsfaktor(rentenalter) {
+    var m = Math.round((zahl(rentenalter, WERTE.regelalter) - WERTE.regelalter) * 12);
+    if (m < 0) return 1 - Math.min(WERTE.abschlagMax, -m * WERTE.abschlagMonat);
+    return 1 + m * WERTE.zuschlagMonat;
+  }
+
+  /* Schätzung der gesetzlichen Rente über Punkte (gleiches Gehaltsniveau über das ganze Berufsleben). */
+  function schaetzeRente(o) {
+    var jahre = Math.max(0, zahl(o.rentenalter, WERTE.regelalter) - zahl(o.berufsstart, 25));
+    var jePunkt = punkteProJahr(zahl(o.bruttoMonat) * 12);
+    var kinder = Math.max(0, Math.round(zahl(o.kinder)));
+    var punkte = jahre * jePunkt + kinder * WERTE.punkteJeKind;
+    var zf = zugangsfaktor(o.rentenalter);
+    return { jahre: jahre, punkteProJahr: jePunkt, kinderPunkte: kinder * WERTE.punkteJeKind,
+             punkte: punkte, zugangsfaktor: zf, brutto: renteAusPunkten(punkte) * zf };
+  }
+
+  /* Berufsleben im Spiel: Liste der Jahre mit Bruttojahresgehalt und Faktor, dazu Kinder. */
+  function berufsleben(o) {
+    var punkte = 0, i, j;
+    var jahre = o.jahre || [];
+    for (i = 0; i < jahre.length; i++) {
+      j = jahre[i];
+      punkte += punkteProJahr(j.brutto, j.faktor);
+    }
+    var kinder = Math.max(0, Math.round(zahl(o.kinder)));
+    var kp = kinder * WERTE.punkteJeKind;
+    return { arbeitsPunkte: punkte, kinderPunkte: kp, punkte: punkte + kp,
+             brutto: renteAusPunkten(punkte + kp) };
+  }
+
+  function netto(brutto, abzug) {
+    var a = abzug == null ? WERTE.abzugPauschal : Math.min(Math.max(zahl(abzug), 0), 1);
+    return zahl(brutto) * (1 - a);
+  }
+
+  function luecke(wunschNetto, renteNetto) {
+    return Math.max(0, zahl(wunschNetto) - zahl(renteNetto));
+  }
+
+  /* Vereinfachte Entnahme: gleichmäßig über n Jahre, ohne Zinsen in der Rentenphase. */
+  function kapitalbedarf(lueckeMonat, jahre) {
+    return zahl(lueckeMonat) * 12 * zahl(jahre, WERTE.entnahmeJahre);
+  }
+
+  function monatAusKapital(kapital, jahre) {
+    var n = zahl(jahre, WERTE.entnahmeJahre) * 12;
+    return n > 0 ? zahl(kapital) / n : 0;
+  }
+
+  /* Kapitalverlauf. Monatliche Verzinsung mit rendite ÷ 12, Sparrate am Monatsende.
+     entnahmen: [{inJahren, betrag, name}] – wird am Anfang des jeweiligen Jahres entnommen,
+     anteilig aus Einzahlungen und Erträgen, höchstens das vorhandene Kapital. */
+  function simuliere(o) {
+    var alter = Math.round(zahl(o.alter));
+    var n = Math.max(0, Math.round(zahl(o.rentenalter)) - alter);
+    var rate = Math.max(0, zahl(o.rate));
+    var i = zahl(o.rendite) / 12;
+    var E = Math.max(0, zahl(o.start)), Z = 0;
+    var eingezahlt = E, entnommen = 0, fehl = 0;
+    var liste = (o.entnahmen || []).map(function (e) {
+      return { inJahren: Math.round(zahl(e.inJahren)), betrag: Math.max(0, zahl(e.betrag)), name: e.name || '' };
+    });
+    var reihe = [], marken = [], ignoriert = [], k, m, e, x, tot, vor, vorE;
+    for (m = 0; m < liste.length; m++) {
+      if (liste[m].betrag > 0 && (liste[m].inJahren < 0 || liste[m].inJahren >= n)) ignoriert.push(liste[m]);
+    }
+    for (k = 0; k <= n; k++) {
+      vor = E + Z; vorE = E;
+      if (k < n) {
+        for (m = 0; m < liste.length; m++) {
+          e = liste[m];
+          if (e.inJahren !== k || e.betrag <= 0) continue;
+          tot = E + Z;
+          x = Math.min(e.betrag, tot);
+          if (tot > 0) { E -= x * E / tot; Z -= x * Z / tot; }
+          entnommen += x;
+          fehl += e.betrag - x;
+          marken.push({ alter: alter + k, name: e.name, betrag: e.betrag, gezahlt: x, fehl: e.betrag - x });
+        }
+      }
+      reihe.push({ alter: alter + k, kapital: vor, einzahlungVor: vorE, nach: E + Z, einzahlung: E, ertrag: Z });
+      if (k < n) {
+        for (m = 0; m < 12; m++) {
+          Z += (E + Z) * i;
+          E += rate;
+          eingezahlt += rate;
+        }
+      }
+    }
+    return { reihe: reihe, marken: marken, ignoriert: ignoriert, jahre: n,
+             endkapital: E + Z, endEinzahlung: E, endErtrag: Z,
+             eingezahlt: eingezahlt, entnommen: entnommen, fehlbetrag: fehl };
+  }
+
+  /* Welche Sparrate braucht es, damit das Endkapital das Ziel erreicht? (Suche per Halbierung) */
+  function noetigeSparrate(o, ziel) {
+    ziel = zahl(ziel);
+    function end(r) {
+      return simuliere({ alter: o.alter, rentenalter: o.rentenalter, start: o.start, rate: r,
+                         rendite: o.rendite, entnahmen: o.entnahmen }).endkapital;
+    }
+    if (Math.round(zahl(o.rentenalter)) - Math.round(zahl(o.alter)) <= 0) return ziel <= zahl(o.start) ? 0 : Infinity;
+    if (end(0) >= ziel) return 0;
+    var lo = 0, hi = 100, s;
+    while (end(hi) < ziel) { hi *= 2; if (hi > 1e7) return Infinity; }
+    for (s = 0; s < 60; s++) {
+      var mid = (lo + hi) / 2;
+      if (end(mid) >= ziel) hi = mid; else lo = mid;
+    }
+    return hi;
+  }
+
+  /* ---------- ETF-Police: Kosten und Steuern (Annahmen, Stand 2026) ----------
+     Kosten: wissensbasis/12 (Alpha 2,5 % der Beitragssumme auf 5 Jahre), Steuer: wissensbasis/05
+     (Halbeinkünfte ab 62 und 12 Jahren, 15 % Teilfreistellung). Sätze der Abgeltungsteuer und
+     Kirchensteuer je Bundesland: allgemeines Wissen, nicht aus den Schulungen – bitte prüfen. */
+  var POLICE = {
+    rendite: 0.08,             // Annahme p. a., keine Zusage (historisch rund 7 %)
+    alphaSatz: 0.025,          // Abschlusskosten: 2,5 % der Beitragssumme
+    alphaMonate: 60,           // verteilt auf die ersten 5 Jahre
+    // Kosten nach Beispielantrag: AXA JustInvest ALVF1-3-2025, Vertragsinfo 11/2026 (nicht aus den Schulungen).
+    // Sie fallen bei JEDER Einzahlung an (Beitrag, VL, „schon vorhanden“, Zuzahlung); Gamma und TER laufen auf das ganze Vermögen.
+    beta: 0.0846,              // 101,52 € je 1.200 € Jahresbeitrag = 8,46 % von jedem Beitrag, ganze Beitragszeit
+    gamma: 0.002496,           // 2,08 € im Monat je 10.000 € Fondsvermögen = 0,2496 % p. a. (ohne Überschuss gerechnet; mit Überschuss aktuell 1,25 €, nicht garantiert)
+    fondskosten: 0.0008,       // Fondskosten (TER) 0,08 % p. a. für den gewählten Mix
+    // Einmalbeträge („schon vorhanden“ und Zuzahlungen): Kosten sofort bei der Einzahlung
+    einmalAlpha: 0.025,        // 2,5 % Abschluss- und Vertriebskosten
+    einmalBeta: 0.035,         // 3,5 % Verwaltungskosten
+    tabelleBis: 95,            // so weit läuft die Tabelle im Rechner
+    teilfreistellung: 0.15,    // 15 % der Erträge bleiben steuerfrei
+    halbAbAlter: 62, halbAbJahren: 12,
+    steuersatz: 0.30,          // Annahme: persönlicher Steuersatz bei Auszahlung
+    kapest: 0.25, soli: 0.055,
+    kist8: ['BW', 'BY'],       // 8 % Kirchensteuer, alle anderen Länder 9 %
+    bisMitImmobilie: 85, bisOhneImmobilie: 67,
+    markenSchritt: 100000
+  };
+
+  function oder(x, standard) {
+    return x == null || x === '' || !isFinite(Number(x)) ? standard : Number(x);
+  }
+
+  /* Kirchensteuersatz: 8 % in Bayern und Baden-Württemberg, sonst 9 %; ohne Mitgliedschaft 0. */
+  function kirchensteuersatz(land, mitglied) {
+    if (!mitglied) return 0;
+    return POLICE.kist8.indexOf(String(land || '').toUpperCase()) >= 0 ? 0.08 : 0.09;
+  }
+
+  /* Abgeltungsteuer mit Soli und Kirchensteuer. Mit Kirchensteuer sinkt die Kapitalertragsteuer
+     auf 25 % ÷ (1 + 0,25 × KiSt-Satz). Ergebnis: 26,375 % / 27,82 % / 27,99 %. */
+  function abgeltungssatz(kist) {
+    kist = Math.max(0, zahl(kist));
+    var k = POLICE.kapest / (1 + POLICE.kapest * kist);
+    return { kapest: k, soli: k * POLICE.soli, kist: k * kist, gesamt: k * (1 + POLICE.soli + kist) };
+  }
+
+  /* Bis zu welchem Alter gespart werden kann: mit eigener Immobilie (im Alter mietfrei) bis 85,
+     sonst bis zum Rentenbeginn, höchstens 67. Annahme dieser Seite. */
+  function policeBisMax(immobilie, rentenalter) {
+    if (immobilie) return POLICE.bisMitImmobilie;
+    return Math.min(POLICE.bisOhneImmobilie, Math.round(oder(rentenalter, POLICE.bisOhneImmobilie)));
+  }
+
+  /* Steuer, wenn das Guthaben auf einmal ausgezahlt wird.
+     Ab 12 Jahren Laufzeit UND Alter 62: Halbeinkünfte = Ertrag × 85 % × 50 % × persönlicher Satz (+ KiSt).
+     Sonst: Ertrag × 85 % × Abgeltungsteuer inkl. Soli (+ KiSt). */
+  function policeSteuer(o) {
+    var ertrag = Math.max(0, zahl(o.ertrag));
+    var kist = Math.max(0, zahl(o.kist));
+    var nachTf = ertrag * (1 - POLICE.teilfreistellung);
+    var halb = zahl(o.laufzeit) >= POLICE.halbAbJahren && zahl(o.alter) >= POLICE.halbAbAlter;
+    var satz, basis;
+    if (halb) {
+      basis = nachTf * 0.5;
+      satz = Math.min(1, Math.max(0, oder(o.steuersatz, POLICE.steuersatz))) * (1 + kist);
+    } else {
+      basis = nachTf;
+      satz = abgeltungssatz(kist).gesamt;
+    }
+    return { art: halb ? 'halb' : 'abgeltung', ertrag: ertrag, basis: basis, satz: satz, steuer: basis * satz };
+  }
+
+  /* Rendite nach Kosten (interner Zinsfuß p. a., monatlich verzinst): der Zins, bei dem dieselben
+     Monatsbeiträge ohne jede Kosten genau das Endguthaben ergeben. Effektivkosten = Rendite − dieser Wert. */
+  function renditeNachKosten(f, endguthaben) {
+    var ziel = zahl(endguthaben);
+    if (!(f.jahre > 0) || !(f.rate > 0 || f.start > 0)) return 0;
+    var spar = f.sparjahre == null ? f.jahre : f.sparjahre;
+    function ende(j) { // dieselben Zahlungen ohne jede Kosten
+      var G = f.start, k, m, r;
+      for (k = 0; k < f.jahre; k++) {
+        G = Math.max(0, G + zahl(f.extras[k + 1]));
+        r = f.raten ? zahl(f.raten[k]) : (k < spar ? f.rate : 0); // mit Dynamik: Beitrag des jeweiligen Jahres
+        for (m = 0; m < 12; m++) G = G * (1 + j) + r;
+      }
+      return G;
+    }
+    var lo = -0.05, hi = 0.05, s, mid;
+    if (ende(lo) >= ziel) return lo * 12;
+    if (ende(hi) <= ziel) return hi * 12;
+    for (s = 0; s < 80; s++) { mid = (lo + hi) / 2; if (ende(mid) < ziel) lo = mid; else hi = mid; }
+    return (lo + hi) / 2 * 12;
+  }
+
+  /* Monatsbeitrag: eigener Beitrag plus vermögenswirksame Leistungen (VL), wenn angehakt. */
+  function monatsbeitrag(beitrag, vlAn, vl) {
+    return Math.max(0, zahl(beitrag)) + (vlAn ? Math.max(0, zahl(vl)) : 0);
+  }
+
+  /* Verlauf einer ETF-Police Jahr für Jahr. Monatlich: Guthaben verzinsen (Rendite ÷ 12),
+     Gamma und Fondskosten vom Guthaben abziehen (ganze Laufzeit), dann Beitrag minus Beta (ganze Laufzeit) und Alpha (Jahr 1–5) gutschreiben.
+     Jede Zeile enthält auch „netto, wenn du jetzt auszahlst“.
+     start: schon vorhandenes Geld; extras: { Jahr: Betrag } für Zuzahlungen (+) und Entnahmen (−) – beide Einzahlungen tragen
+     sofort die Einmalkosten (einmalAlpha + einmalBeta). renditen: { Jahr: Jahressatz } gilt nur für dieses eine Jahr.
+     bisAlter = Sparende, endAlter = Ende der Tabelle (danach ohne Beitrag, Gamma und Fondskosten laufen weiter).
+     dynamik: Beitragsdynamik p. a. (z. B. 0.05) – ab dem 2. Jahr steigt der Monatsbeitrag um diesen Satz auf den Vorjahresbeitrag,
+     nur bis zum Sparende. Jede Erhöhung trägt eigenes Alpha (2,5 % × Erhöhung × 12 × restliche Sparjahre, verteilt auf
+     die nächsten 60 Monate, höchstens bis zum Sparende); Beta gilt auf den jeweils aktuellen Beitrag (AXA-Antrag).
+     fest: fester Teil des Monatsbeitrags, der bei der Dynamik NICHT mitsteigt (VL – der Arbeitgeber zahlt einen festen Betrag). */
+  function simulierePolice(o) {
+    var alter = Math.round(zahl(o.alter));
+    var n = Math.max(0, Math.round(zahl(o.bisAlter)) - alter);                 // Sparjahre (bis zum Sparende)
+    var N = Math.max(n, Math.round(oder(o.endAlter, alter + n)) - alter);      // Jahre in der Tabelle (danach ohne Beitrag)
+    var rate = Math.max(0, zahl(o.rate));
+    var jahresrendite = oder(o.rendite, POLICE.rendite), renditen = o.renditen || {}, jr, i;
+    var alphaSatz = Math.max(0, oder(o.alphaSatz, POLICE.alphaSatz));
+    var beta = Math.max(0, oder(o.beta, POLICE.beta));
+    var gamma = Math.max(0, oder(o.gamma, POLICE.gamma));
+    var fonds = Math.max(0, oder(o.fondskosten, POLICE.fondskosten));
+    var einmalSatz = Math.min(1, Math.max(0, oder(o.einmalAlpha, POLICE.einmalAlpha)) + Math.max(0, oder(o.einmalBeta, POLICE.einmalBeta)));
+    var kist = Math.max(0, zahl(o.kist));
+    var dyn = Math.max(0, zahl(o.dynamik));
+    var fest = Math.min(rate, Math.max(0, zahl(o.fest))), dynTeil = rate - fest; // VL bleiben fest, nur der Eigenbeitrag steigt
+    var beitragssumme = 0, fJahr = 1, rJahr = rate, delta, rest, mon, aE, raten = [];
+    var alphaMonate = Math.min(POLICE.alphaMonate, n * 12);
+    var alphaGesamt = alphaSatz * rate * 12 * n;
+    var alphaMonat = alphaMonate > 0 ? alphaGesamt / alphaMonate : 0;
+    var tranchen = alphaMonate > 0 ? [{ von: 0, bis: alphaMonate, monat: alphaMonat, erhoehung: 0, alpha: alphaGesamt, jahr: 1 }] : [];
+    var start = Math.max(0, zahl(o.start)), extras = o.extras || {};
+    var kosten = { alpha: 0, beta: 0, gamma: 0, fonds: 0, einmal: start * einmalSatz };
+    // „Schon vorhanden“ trägt sofort die Einmalkosten (Alpha + Beta auf den Einmalbetrag)
+    var G = start - kosten.einmal, eingezahlt = start, m = 0, k, mm, x, r, st, zeile, stufe, hoechste = 0;
+    var fach, hoechstesFach = 1, jahrEin = 0, jahrBeitrag = 0, extra = 0, renditeJahr = jahresrendite, rend, st50, hoechste50 = 0;
+    var reihe = [], marken = [], vielfache = [], stufen = [], haelfte = null, halbStart = null;
+    for (k = 0; k <= N; k++) {
+      st = policeSteuer({ ertrag: G - eingezahlt, laufzeit: k, alter: alter + k, steuersatz: o.steuersatz, kist: kist });
+      zeile = { jahr: k, alter: alter + k, eingezahlt: eingezahlt, guthaben: G, ertrag: st.ertrag, gewinn: G - eingezahlt,
+                anteil: G > 0 ? st.ertrag / G : 0, steuerArt: st.art, steuersatz: st.satz, steuer: st.steuer,
+                netto: G - st.steuer, marke: 0, haelfte: false, halbStart: false,
+                jahrEin: jahrEin, jahrBeitrag: jahrBeitrag, extra: extra, renditeJahr: renditeJahr, sparphase: k <= n,
+                fach: 0, rendite: 0, stufe50: 0, faktor: k > 0 && k <= n ? fJahr : 0 };
+      // 100.000er-Marke: richtet sich nach dem Gesamtwert (Guthaben am Jahresende inklusive allem)
+      stufe = Math.floor((G + 1e-6) / POLICE.markenSchritt);
+      if (stufe > hoechste) {
+        hoechste = stufe;
+        zeile.marke = stufe * POLICE.markenSchritt;
+        marken.push({ jahr: k, alter: alter + k, marke: zeile.marke, guthaben: G });
+      }
+      if (!haelfte && eingezahlt > 0 && st.ertrag >= eingezahlt) { zeile.haelfte = true; haelfte = zeile; }
+      if (!halbStart && st.art === 'halb') { zeile.halbStart = true; halbStart = zeile; }
+      fach = eingezahlt > 0 ? Math.floor(G / eingezahlt + 1e-9) : 1; // 2 = verdoppelt, 3 = verdreifacht ...
+      if (fach > hoechstesFach) { hoechstesFach = fach; zeile.fach = fach; vielfache.push({ jahr: k, alter: alter + k, fach: fach, guthaben: G }); }
+      // Gewinn in % der bis dahin selbst eingezahlten Summe; neue 50er-Stufe (50, 100, 150 ...) merken
+      rend = eingezahlt > 0 ? (G - eingezahlt) / eingezahlt : 0;
+      zeile.rendite = rend;
+      st50 = Math.floor(rend / 0.5 + 1e-9);
+      if (st50 > hoechste50) { hoechste50 = st50; zeile.stufe50 = st50 * 50; stufen.push({ jahr: k, alter: alter + k, stufe: st50 * 50, rendite: rend, guthaben: G }); }
+      reihe.push(zeile);
+      if (k < N) {
+        // Zuzahlung (+) oder Entnahme (−) am Anfang des Jahres k + 1. Zuzahlung: Einmalkosten sofort. Entnahme: kostenfrei, höchstens das Guthaben.
+        extra = zahl(extras[k + 1]);
+        if (extra < 0) extra = -Math.min(-extra, G);
+        if (extra > 0) { x = extra * einmalSatz; kosten.einmal += x; G += extra - x; } else G += extra;
+        eingezahlt = Math.max(0, eingezahlt + extra);
+        if (k < n && k > 0 && dyn > 0 && dynTeil > 0) {
+          // Dynamik: Erhöhung auf den Vorjahresbeitrag, mit eigenem Alpha auf die restlichen Sparjahre
+          delta = (rJahr - fest) * dyn; fJahr *= 1 + dyn; rJahr = fest + dynTeil * fJahr;
+          rest = n - k; mon = Math.min(POLICE.alphaMonate, rest * 12); aE = alphaSatz * delta * 12 * rest;
+          alphaGesamt += aE;
+          tranchen.push({ von: m, bis: m + mon, monat: aE / mon, erhoehung: delta, alpha: aE, jahr: k + 1 });
+        }
+        r = k < n ? rJahr : 0;                      // nach dem Sparende kein Beitrag mehr (und keine Erhöhung)
+        beitragssumme += r * 12;
+        raten.push(r);
+        jahrBeitrag = r * 12;
+        jahrEin = jahrBeitrag + extra;
+        // Rendite dieses Jahres: eigener Eintrag gilt nur für dieses eine Jahr, sonst der Standardsatz
+        jr = renditen[k + 1];
+        renditeJahr = jr == null || jr === '' || !isFinite(Number(jr)) ? jahresrendite : Number(jr);
+        i = renditeJahr / 12;
+        for (mm = 0; mm < 12; mm++, m++) {
+          G = Math.max(0, G + G * i);
+          x = G * gamma / 12; kosten.gamma += x; G -= x;
+          x = G * fonds / 12; kosten.fonds += x; G -= x;
+          if (r > 0) {
+            x = r * (1 - beta); kosten.beta += r * beta;
+            for (var ti = 0; ti < tranchen.length; ti++) if (m >= tranchen[ti].von && m < tranchen[ti].bis) { x -= tranchen[ti].monat; kosten.alpha += tranchen[ti].monat; }
+            G = Math.max(0, G + x);
+            eingezahlt += r;
+          }
+        }
+      }
+    }
+    kosten.summe = kosten.alpha + kosten.beta + kosten.gamma + kosten.fonds + kosten.einmal;
+    var ende = reihe[reihe.length - 1], se = reihe[n];
+    var netto = renditeNachKosten({ rate: rate, raten: raten, jahre: N, sparjahre: n, start: start, extras: reihe.map(function (z) { return z.extra; }) }, G);
+    return { reihe: reihe, marken: marken, haelfte: haelfte, halbStart: halbStart, jahre: n, jahreGesamt: N,
+             renditeNachKosten: netto, effektivkosten: N > 0 && (rate > 0 || start > 0) ? Math.max(0, jahresrendite - netto) : 0,
+             start: start, vielfache: vielfache, stufen: stufen,
+             sparende: { alter: se.alter, guthaben: se.guthaben, eingezahlt: se.eingezahlt, gewinn: se.gewinn },
+             beitragssumme: beitragssumme, alphaGesamt: alphaGesamt, alphaMonat: alphaMonat, alphaTranchen: tranchen, dynamik: dyn, kosten: kosten,
+             eingezahlt: eingezahlt, endguthaben: G, endErtrag: ende.ertrag, endSteuer: ende.steuer,
+             endNetto: ende.netto, endArt: ende.steuerArt };
+  }
+
+  function euro(x, stellen) {
+    var d = stellen == null ? 0 : stellen;
+    if (!isFinite(x)) return '–';
+    return Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €';
+  }
+
+  function zahlDe(x, stellen) {
+    var d = stellen == null ? 0 : stellen;
+    return Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* Zulagen-Rente Riester bzw. AVD ohne Rendite (Tommy 18.11.2026): Eigenbeitrag + Zulagen je Jahr
+     bis zum Rentenalter aufsummieren, dazu ein vorhandenes Guthaben.
+     o: { art: 'riester'|'avd', alter, rentenalter, bruttoJahr, kinder: [Geburtsjahre], jahr (heute),
+          eigenJahr (nur AVD, optional; sonst 4 % vom Brutto, 120 bis 1.800 €), guthaben } */
+  function zulagenRente(o) {
+    var art = o.art === 'avd' ? 'avd' : 'riester';
+    var alter = Math.round(zahl(o.alter)), ra = Math.round(zahl(o.rentenalter, WERTE.regelalter));
+    var jahr0 = Math.round(zahl(o.jahr, WERTE.stand)), brutto = Math.max(0, zahl(o.bruttoJahr));
+    var kinder = (o.kinder || []).map(function (k) { return Math.round(zahl(k)); });
+    var R = WERTE.riester, V = WERTE.avd, reihe = [], summeEigen = 0, summeZulage = 0, i;
+    for (i = 0; alter + i < ra; i++) {
+      var j = jahr0 + i, a = alter + i, grund, kz = 0, eigen, bonus = 0;
+      if (art === 'avd' && j < 2027) continue;   // AVD erst ab 01.01.2027 (02)
+      var kids = kinder.filter(function (g) { return j >= g && j - g < WERTE.kindergeldBis; });
+      if (art === 'riester') {
+        kids.forEach(function (g) { kz += g < 2008 ? R.kindVor2008 : R.kindAb2008; });
+        grund = R.grund;
+        if (!reihe.length && a < 25) bonus = R.einsteiger;
+        var zul = grund + kz + bonus;
+        eigen = Math.max(R.sockel, Math.min(R.hoechst, R.quote * brutto) - zul);
+      } else {
+        eigen = o.eigenJahr != null ? Math.max(0, zahl(o.eigenJahr)) : Math.min(V.grenze, Math.max(V.mindest, 0.04 * brutto));
+        var e = Math.min(eigen, V.grenze);
+        grund = 0.5 * Math.min(e, 360) + 0.25 * Math.max(0, e - 360);
+        if (eigen < V.mindest) grund = 0;
+        kz = eigen >= V.mindest ? kids.length * Math.min(V.kind, e) : 0;
+        if (!reihe.length && a < 25) bonus = V.einsteiger;
+        if (brutto > 0 && brutto <= V.geringBis && eigen >= V.mindest) bonus += V.gering;
+      }
+      var zulage = grund + kz + bonus;
+      summeEigen += eigen; summeZulage += zulage;
+      reihe.push({ jahr: j, alter: a, eigen: eigen, grund: grund, kinder: kz, bonus: bonus, zulage: zulage });
+    }
+    var guthaben = Math.max(0, zahl(o.guthaben));
+    return { art: art, jahre: reihe.length, reihe: reihe, eigen: summeEigen, zulagen: summeZulage,
+             guthaben: guthaben, kapital: guthaben + summeEigen + summeZulage,
+             eigenErstesJahr: reihe.length ? reihe[0].eigen : 0, zulageErstesJahr: reihe.length ? reihe[0].zulage : 0 };
+  }
+
+  /* Rentenlücke wie in der Beraterwelt (Tommy 18.11.2026): drei Säulen
+     1) 100 % heutiges Netto  2) Wunschrente = 80 % davon
+     3) Nettorente, wenn man heute in Rente ginge – heutiges Brutto, durchgehend ab 25 eingezahlt,
+        + Kindererziehungszeiten (Haken) + Riester/AVD ohne Rendite (Haken).  Lücke = 2) − 3).
+     o: { nettoMonat, bruttoMonat, alter, rentenalter, berufsstart, wunschAnteil, abzug, kinder: [Geburtsjahre],
+          kez: bool, foerderung: null | { art, guthaben, eigenJahr }, bisAlter (Kapital bis, Standard 95), jahr } */
+  function rentenluecke(o) {
+    var ra = zahl(o.rentenalter, WERTE.regelalter), kinder = o.kinder || [];
+    var wunschAnteil = o.wunschAnteil == null ? WERTE.wunschAnteil : zahl(o.wunschAnteil);
+    var netto0 = Math.max(0, zahl(o.nettoMonat));
+    var sch = schaetzeRente({ bruttoMonat: o.bruttoMonat, berufsstart: o.berufsstart == null ? 25 : o.berufsstart, rentenalter: ra, kinder: 0 });
+    var grvNetto = netto(sch.brutto, o.abzug);
+    var kezPunkte = 0;
+    if (o.kez) kinder.forEach(function (g) { kezPunkte += zahl(g) < 1992 ? WERTE.punkteJeKindVor1992 : WERTE.punkteJeKind; });
+    var kezNetto = netto(renteAusPunkten(kezPunkte) * sch.zugangsfaktor, o.abzug);
+    var bisAlter = zahl(o.bisAlter, 95), entnahme = Math.max(1, bisAlter - ra);
+    var zr = null, zrNetto = 0;
+    if (o.foerderung && o.foerderung.art) {
+      zr = zulagenRente({ art: o.foerderung.art, alter: o.alter, rentenalter: ra, bruttoJahr: zahl(o.bruttoMonat) * 12,
+                          kinder: kinder, jahr: o.jahr, eigenJahr: o.foerderung.eigenJahr, guthaben: o.foerderung.guthaben });
+      zrNetto = monatAusKapital(zr.kapital, entnahme) * (1 - WERTE.abzugFoerderrente);
+    }
+    var wunsch = netto0 * wunschAnteil, rente = grvNetto + kezNetto + zrNetto, l = luecke(wunsch, rente);
+    return { netto: netto0, wunsch: wunsch, wunschAnteil: wunschAnteil, grv: grvNetto, grvBrutto: sch.brutto,
+             grvPunkte: sch.punkte, kezPunkte: kezPunkte, kez: kezNetto, foerderung: zr, foerderRente: zrNetto,
+             rente: rente, luecke: l, entnahmeJahre: entnahme, bisAlter: bisAlter, kapitalbedarf: l * 12 * entnahme,
+             quote: netto0 > 0 ? rente / netto0 : 0 };
+  }
+
+  var api = { WERTE: WERTE, punkteProJahr: punkteProJahr, renteAusPunkten: renteAusPunkten,
+              zugangsfaktor: zugangsfaktor, schaetzeRente: schaetzeRente, berufsleben: berufsleben,
+              netto: netto, luecke: luecke, kapitalbedarf: kapitalbedarf, monatAusKapital: monatAusKapital,
+              simuliere: simuliere, noetigeSparrate: noetigeSparrate, euro: euro, zahlDe: zahlDe,
+              POLICE: POLICE, kirchensteuersatz: kirchensteuersatz, abgeltungssatz: abgeltungssatz,
+              policeBisMax: policeBisMax, policeSteuer: policeSteuer, simulierePolice: simulierePolice,
+              monatsbeitrag: monatsbeitrag, zulagenRente: zulagenRente, rentenluecke: rentenluecke };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.VorsorgeLogik = api;
+})(typeof window !== 'undefined' ? window : this);
+/*LOGIK-ENDE*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var L = window.VorsorgeLogik, W = L.WERTE;
+  var $ = function (id) { return document.getElementById(id); };
+  var RENTE_AB = 67;                    // fest
+  var KIST = 0.09;                      // fest: höchster Kirchensteuersatz (nur im Hintergrund, Steuer wird nicht angezeigt)
+  var BIS = L.POLICE.tabelleBis;        // Tabelle und Diagramm laufen immer bis 95
+  var extras = {};                      // Alter -> Betrag: Zuzahlung (+) oder Entnahme (−)
+  var renditen = {};                    // Alter -> Rendite in % nur für dieses eine Jahr
+  var stand = null, tabSig = '';
+
+  function wert(id, min, max, ersatz) {
+    var v = parseFloat(String($(id).value).replace(',', '.'));
+    if (!isFinite(v)) v = ersatz;
+    return Math.min(max, Math.max(min, v));
+  }
+  function kurz(x) {
+    if (x >= 1e6) return L.zahlDe(x / 1e6, x >= 1e7 ? 0 : 1) + ' Mio. €';
+    if (x >= 1000) return L.zahlDe(x / 1000, 0) + ' Tsd. €';
+    return L.zahlDe(x, 0) + ' €';
+  }
+  function geld(x) { // am Handy ohne €-Zeichen, ab 1 Mio. kurz geschrieben
+    var lang = L.zahlDe(x, 0).replace('-', '−');
+    if (Math.abs(x) >= 1e6) lang = '<span class="lang">' + lang + '</span><span class="kurzM">' + L.zahlDe(x / 1e6, 2).replace('-', '−') + ' Mio</span>';
+    return lang + '<span class="eu"> €</span>';
+  }
+  function prozent(x) { var r = Math.round(x * 100); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' %'; }
+
+  /* ---------- Rechnen: bei jeder Eingabe, ohne Knopf ---------- */
+  function rechne() {
+    var alter = Math.round(wert('alter', 18, 66, 35));
+    var immo = $('immo').checked, vlAn = $('vlAn').checked, dynAn = $('dynAn').checked;
+    var bis = L.policeBisMax(immo, RENTE_AB);
+    var eigen = wert('rate', 0, 100000, 0), vl = vlAn ? wert('vl', 0, 5000, 0) : 0;
+    var rate = L.monatsbeitrag(eigen, vlAn, vl);
+    var std = wert('rendite', -10, 20, 8);
+    var ex = {}, rj = {}, a;
+    for (a in extras) if (extras[a] && +a > alter && +a <= BIS) ex[+a - alter] = extras[a];
+    for (a in renditen) if (+a > alter && +a <= BIS) rj[+a - alter] = renditen[a] / 100;
+    $('vlFeld').hidden = !vlAn;
+    $('dynFeld').hidden = !dynAn;
+    $('bisHint').textContent = 'Rente ab 67 · ' + (immo ? 'mietfrei im Alter: sparen bis 85' : 'sparen bis 67');
+
+    var kinder = String($('kinder').value || '').split(/[^0-9]+/).map(Number).filter(function (g) { return g >= 1940 && g <= W.stand + 1; });
+    $('kez').disabled = !kinder.length; $('kezL').className = kinder.length ? '' : 'aus';
+    if (!kinder.length) $('kez').checked = false;
+    var rl = L.rentenluecke({ nettoMonat: wert('netto', 0, 50000, 0), bruttoMonat: wert('brutto', 0, 50000, 0), alter: alter,
+                              rentenalter: RENTE_AB, berufsstart: Math.round(wert('berufsstart', 15, 60, 25)), kinder: kinder,
+                              kez: $('kez').checked, foerderung: $('foe').checked ? { art: $('art').value } : null });
+    var sch = L.schaetzeRente({ bruttoMonat: wert('brutto', 0, 50000, 0), berufsstart: Math.round(wert('berufsstart', 15, 60, 25)), rentenalter: RENTE_AB, kinder: 0 });
+    var renteNetto = rl.rente;
+    var luecke = rl.luecke;
+    var p = L.simulierePolice({ alter: alter, bisAlter: bis, endAlter: BIS, rate: rate, rendite: std / 100, renditen: rj,
+                                start: wert('start', 0, 1e8, 0), extras: ex, kist: KIST,
+                                dynamik: dynAn ? wert('dyn', 1, 10, 5) / 100 : 0, fest: vl });
+    stand = { rl: rl, alter: alter, bis: bis, immo: immo, rate: rate, eigen: eigen, vl: vl, std: std, sch: sch, renteNetto: renteNetto, luecke: luecke,
+              bedarf: L.kapitalbedarf(luecke, W.entnahmeJahre), p: p };
+    zeige();
+  }
+
+  function zeige() {
+    var d = stand, p = d.p, se = p.sparende;
+    $('wowL').textContent = 'Dein Geld mit ' + d.bis;
+    $('wow').textContent = L.euro(se.guthaben);
+    $('kEin').textContent = L.euro(se.eingezahlt);
+    $('kPlus').textContent = (se.gewinn >= 0 ? '+ ' : '− ') + L.euro(Math.abs(se.gewinn));
+    $('kPlus').className = se.gewinn >= 0 ? 'plus' : 'gap';
+    $('kRente').textContent = L.euro(d.renteNetto);
+    saeulen(d.rl);
+    $('kLuecke').textContent = d.luecke > 0 ? L.euro(d.luecke) : 'keine';
+    $('kLuecke').className = d.luecke > 0 ? 'gap' : 'plus';
+
+    var f, ziel = null;
+    p.reihe.forEach(function (z) { if (!ziel && d.bedarf > 0 && z.alter <= d.bis && z.guthaben >= d.bedarf) ziel = z; });
+    if (d.luecke <= 0) f = 'Keine Lücke – alles, was du sparst, kommt obendrauf.';
+    else if (ziel) f = 'Für deine Lücke brauchst du rund <strong>' + L.euro(d.bedarf) + '</strong>. Das hast du mit <strong>' + ziel.alter + '</strong>.';
+    else f = 'Für deine Lücke brauchst du rund <strong>' + L.euro(d.bedarf) + '</strong>. Bis ' + d.bis + ' fehlen noch <strong>' + L.euro(d.bedarf - se.guthaben) + '</strong>.';
+    $('fazit').innerHTML = f;
+
+    $('chips').innerHTML = p.stufen.filter(function (v) { return v.stufe === 50 || (v.stufe % 100 === 0 && v.stufe <= 300); })
+      .map(function (v) { return '<li>+' + v.stufe + ' % Gewinn mit ' + v.alter + '</li>'; }).join('');
+    $('diaHint').textContent = 'Gerechnet als ETF-Police mit ' + L.zahlDe(d.std, 1).replace(',0', '') + ' % Rendite im Jahr. Ab ' + d.bis + ' ohne Beitrag – das Geld arbeitet weiter.';
+    zeichne();
+    tabelle();
+  }
+
+  /* ---------- Säulen Rentenlücke (Aufbau wie Beraterwelt) ---------- */
+  function saeulen(r) {
+    var W2 = 640, H = 340, top = 34, bot = 50, h = H - top - bot, bw = 120, gap = (W2 - 3 * bw) / 4, xs = [gap, gap * 2 + bw, gap * 3 + bw * 2];
+    var max = Math.max(r.netto, r.wunsch, r.rente, 1) * 1.08, hh = function (v) { return Math.max(0, v) / max * h; }, base = top + h;
+    var eur = function (x) { return L.euro(Math.round(x)); }, s = '<svg viewBox="0 0 ' + W2 + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Figtree,system-ui,sans-serif">';
+    s += '<defs><pattern id="schr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fbe3e3"/><rect width="3" height="8" fill="#d64545" opacity=".35"/></pattern></defs>';
+    s += '<line x1="12" x2="' + (W2 - 12) + '" y1="' + base + '" y2="' + base + '" stroke="#c9d1e0"/>';
+    function bar(x, v, y0, f, ex) { return '<rect x="' + x + '" y="' + (y0 - hh(v)).toFixed(1) + '" width="' + bw + '" height="' + hh(v).toFixed(1) + '" fill="' + f + '"' + (ex || '') + '/>'; }
+    function oben(x, yy, t, f) { return '<text x="' + (x + bw / 2) + '" y="' + (yy - 8).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="800" fill="' + (f || '#13284d') + '">' + t + '</text>'; }
+    function innen(x, y0, v, t) { return hh(v) > 15 ? '<text x="' + (x + bw / 2) + '" y="' + (y0 - hh(v) / 2 + 4.5).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">' + t + '</text>' : ''; }
+    function unten(x, a, b) { return '<text x="' + (x + bw / 2) + '" y="' + (base + 20) + '" text-anchor="middle" font-size="13.5" font-weight="800" fill="#13284d">' + a + '</text><text x="' + (x + bw / 2) + '" y="' + (base + 37) + '" text-anchor="middle" font-size="12" fill="#64708a">' + b + '</text>'; }
+    s += bar(xs[0], r.netto, base, '#13284d') + oben(xs[0], base - hh(r.netto), eur(r.netto)) + unten(xs[0], 'Nettogehalt', '100 %');
+    s += bar(xs[1], r.wunsch, base, '#c9a24a') + oben(xs[1], base - hh(r.wunsch), eur(r.wunsch)) + unten(xs[1], 'Wunschrente', Math.round(r.wunschAnteil * 100) + ' % vom Netto');
+    var y0 = base;
+    [[r.grv, '#1f6f7a'], [r.kez, '#5aa7b0'], [r.foerderRente, '#2e9b6a']].forEach(function (t) { if (t[0] > 0) { s += bar(xs[2], t[0], y0, t[1]) + innen(xs[2], y0, t[0], eur(t[0])); y0 -= hh(t[0]); } });
+    if (r.luecke > 0) {
+      s += bar(xs[2], r.luecke, y0, 'url(#schr)', ' stroke="#d64545" stroke-width="2" stroke-dasharray="6 4"');
+      s += '<text x="' + (xs[2] + bw / 2) + '" y="' + (y0 - hh(r.luecke) / 2 - 2).toFixed(1) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d64545">Lücke</text>';
+      s += '<text x="' + (xs[2] + bw / 2) + '" y="' + (y0 - hh(r.luecke) / 2 + 15).toFixed(1) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#d64545">' + eur(r.luecke) + '</text>';
+      s += '<line x1="' + (xs[1] + bw) + '" x2="' + xs[2] + '" y1="' + (base - hh(r.wunsch)).toFixed(1) + '" y2="' + (base - hh(r.wunsch)).toFixed(1) + '" stroke="#c9a24a" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    } else s += oben(xs[2], y0, eur(r.rente), '#2e9b6a');
+    s += unten(xs[2], 'Deine Rente', eur(r.rente) + ' · ' + Math.round(r.quote * 100) + ' %') + '</svg>';
+    $('saeulen').innerHTML = s;
+  }
+
+  /* ---------- Diagramm (SVG), immer bis 95 ---------- */
+  function zeichne() {
+    var d = stand, p = d.p, r = p.reihe, box = $('dia');
+    var Bw = Math.max(280, Math.floor(box.clientWidth)), Hh = Bw < 520 ? 320 : 380;
+    var m = { l: 8, r: 14, t: 26, b: 30 };
+    var n = Math.max(1, p.jahreGesamt), a0 = r[0].alter, a1 = a0 + n, max = 1000, i;
+    r.forEach(function (z) { max = Math.max(max, z.guthaben, z.eingezahlt); });
+    var roh = max * 1.1 / 4, pot = Math.pow(10, Math.floor(Math.log(roh) / Math.LN10)), q = roh / pot;
+    var sch = (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10) * pot;
+    var oben = Math.ceil(max * 1.02 / sch) * sch;
+    var X = function (a) { return m.l + (a - a0) / n * (Bw - m.l - m.r); };
+    var Y = function (v) { return Hh - m.b - v / oben * (Hh - m.t - m.b); };
+    var y0 = Y(0).toFixed(1);
+    var s = '<svg viewBox="0 0 ' + Bw + ' ' + Hh + '" width="' + Bw + '" height="' + Hh + '" role="img" aria-labelledby="diaTi diaDe">' +
+      '<title id="diaTi">Dein Geld von ' + a0 + ' bis ' + a1 + ' Jahren</title>' +
+      '<desc id="diaDe">Sparende mit ' + d.bis + ': selbst eingezahlt ' + L.euro(p.sparende.eingezahlt) + ', Wert ' + L.euro(p.sparende.guthaben) + '. Mit ' + a1 + ': ' + L.euro(p.endguthaben) + '.</desc>';
+    for (var v = 0; v <= oben + 1; v += sch) {
+      s += '<line x1="' + m.l + '" x2="' + (Bw - m.r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="rgba(255,255,255,' + (v === 0 ? '.35' : '.09') + ')"/>';
+      if (v > 0) s += '<text x="' + (m.l + 2) + '" y="' + (Y(v) - 4).toFixed(1) + '" fill="#9fb0c8" font-size="11.5">' + kurz(v) + '</text>';
+    }
+    var schrittX = n <= 12 ? 1 : n <= 24 ? 2 : n <= 40 ? 5 : 10;
+    for (i = a0; i <= a1; i++) {
+      if (i !== a0 && i !== a1 && (i % schrittX !== 0 || X(i) - X(a0) < 24 || X(a1) - X(i) < 30)) continue;
+      s += '<text x="' + X(i).toFixed(1) + '" y="' + (Hh - 9) + '" fill="#9fb0c8" font-size="11.5" text-anchor="' + (i === a0 ? 'start' : i === a1 ? 'end' : 'middle') + '">' + i + (i === a1 ? ' J.' : '') + '</text>';
+    }
+    var linie = function (feld) { return r.map(function (z, k) { return (k ? 'L' : 'M') + X(z.alter).toFixed(1) + ' ' + Y(z[feld]).toFixed(1); }).join(''); };
+    s += '<path d="' + linie('eingezahlt') + 'L' + X(a1).toFixed(1) + ' ' + y0 + 'L' + X(a0).toFixed(1) + ' ' + y0 + 'Z" fill="#5d7fb4" fill-opacity=".75"/>';
+
+    // Dezente grüne Fläche ab dem Alter, ab dem das Halbeinkünfteverfahren greift (62 und 12 Jahre Laufzeit)
+    if (p.halbStart) s += '<rect x="' + X(p.halbStart.alter).toFixed(1) + '" y="' + m.t + '" width="' + (X(a1) - X(p.halbStart.alter)).toFixed(1) + '" height="' + (Hh - m.b - m.t) + '" fill="#4fc38a" fill-opacity=".13"/>';
+
+    // Linie beim Sparende
+    var sx = X(d.bis), rechts = sx > Bw * 0.5;
+    s += '<line x1="' + sx.toFixed(1) + '" x2="' + sx.toFixed(1) + '" y1="' + (m.t - 6) + '" y2="' + y0 + '" stroke="#eef2f8" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    s += '<text x="' + (sx + (rechts ? -5 : 5)).toFixed(1) + '" y="' + (m.t - 10) + '" fill="#eef2f8" font-size="12" font-weight="800" text-anchor="' + (rechts ? 'end' : 'start') + '">Sparende mit ' + d.bis + '</text>';
+
+    s += '<path d="' + linie('guthaben') + '" fill="none" stroke="#ecd391" stroke-width="3" stroke-linejoin="round"/>';
+    // 50er-Stufen des Gewinns: kleine grüne Rauten (nur bis +300 %, danach käme jedes Jahr eine)
+    p.stufen.forEach(function (st) {
+      if (st.stufe > 300) return;
+      var hx = X(st.alter), hy = Y(st.guthaben);
+      s += '<rect x="' + (hx - 4).toFixed(1) + '" y="' + (hy - 4).toFixed(1) + '" width="8" height="8" fill="#4fc38a" stroke="#0b1830" stroke-width="1.5" transform="rotate(45 ' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ')"/>';
+    });
+    // 100.000er-Marken: nur der Punkt, keine Beschriftung
+    p.marken.forEach(function (k) {
+      s += '<circle cx="' + X(k.alter).toFixed(1) + '" cy="' + Y(k.guthaben).toFixed(1) + '" r="4.5" fill="#ecd391" stroke="#0b1830" stroke-width="1.5"/>';
+    });
+    box.innerHTML = s + '</svg>';
+  }
+
+  /* ---------- Tabelle ----------
+     Neun Spalten wie im Tabellenkopf; am Handy ohne die beiden Beitragsspalten, die zwei Eingabefelder stehen dort untereinander. */
+  function tabelle() {
+    var d = stand, p = d.p, t = $('tab'), N = p.jahreGesamt, sig = d.alter + '-' + N, h, k, a;
+    if (sig !== tabSig) { // Gerüst nur neu bauen, wenn sich die Jahre ändern – sonst bleibt das Feld beim Tippen stehen
+      tabSig = sig;
+      h = '<thead><tr><th scope="col">Alter</th><th scope="col" class="nurBreit">Eigenbeitrag</th><th scope="col" class="nurBreit">VL</th><th scope="col">Eingezahlt</th><th scope="col">Kumuliert</th><th scope="col">Wert</th><th scope="col" class="gw">Gewinn %</th>' +
+          '<th scope="col"><span class="zw"><span>Rendite %</span><span>+/−</span></span></th></tr></thead><tbody>';
+      for (k = 1; k <= N; k++) {
+        a = d.alter + k;
+        h += '<tr><td>' + a + '</td><td class="nurBreit"></td><td class="nurBreit"></td><td></td><td></td><td></td><td class="gw"></td><td><span class="zw">' +
+          '<input class="rj" type="number" step="0.5" data-alter="' + a + '" aria-label="Rendite in Prozent nur für das Jahr mit ' + a + '" value="' + (renditen[a] == null ? '' : renditen[a]) + '">' +
+          '<input class="pm" type="number" step="500" placeholder="+/−" data-alter="' + a + '" aria-label="Mit ' + a + ' extra einzahlen (plus) oder entnehmen (minus)" value="' + (extras[a] || '') + '">' +
+          '</span></td></tr>';
+      }
+      t.innerHTML = h + '</tbody>';
+    }
+    var zeilen = t.tBodies[0].rows, stdText = L.zahlDe(d.std, 1).replace(',0', '') + ' %';
+    for (k = 1; k <= N; k++) {
+      var z = p.reihe[k], tr = zeilen[k - 1], kl = [], c = tr.cells, spart = z.jahrBeitrag > 0;
+      if (z.marke) kl.push('m100');          // Gold: Gesamtwert hat eine neue 100.000-€-Stufe erreicht
+      if (z.stufe50) kl.push('s50');         // fett: Gewinn hat eine neue 50er-Stufe erreicht
+      var wichtig = kl.length || z.extra || extras[z.alter] || renditen[z.alter] != null || z.alter % 5 === 0 || k === 1 || k === N || z.alter === d.bis || z.halbStart;
+      if (!wichtig) kl.push('nb');
+      if (z.steuerArt === 'halb') kl.push('hev');   // grün: ab 62 und nach 12 Jahren Laufzeit (Halbeinkünfteverfahren)
+      if (z.alter === d.bis) kl.push('ende');
+      if (z.alter > d.bis) kl.push('nach');
+      tr.className = kl.join(' ');
+      c[1].innerHTML = geld(spart ? d.eigen * 12 * z.faktor : 0);   // mit Dynamik: erhöhter Jahresbetrag
+      c[2].innerHTML = geld(spart ? d.vl * 12 : 0);                  // VL bleiben fest (keine Dynamik)
+      c[3].innerHTML = geld(z.jahrEin);
+      c[4].innerHTML = geld(z.eingezahlt);
+      c[5].innerHTML = geld(z.guthaben);
+      c[6].textContent = prozent(z.rendite);
+      var ein = c[7].getElementsByTagName('input');
+      ein[0].placeholder = stdText;
+      ein[0].classList.toggle('voll', renditen[z.alter] != null);
+      ein[1].classList.toggle('voll', !!extras[z.alter]);
+    }
+  }
+  $('tab').addEventListener('input', function (ev) {
+    var el = ev.target, a = el.getAttribute && el.getAttribute('data-alter');
+    if (!a) return;
+    var v = parseFloat(String(el.value).replace(',', '.'));
+    if (el.classList.contains('rj')) { if (isFinite(v)) renditen[a] = Math.min(100, Math.max(-100, v)); else delete renditen[a]; }
+    else if (isFinite(v) && v !== 0) extras[a] = v; else delete extras[a];
+    rechne();
+  });
+  $('alle').addEventListener('click', function () {
+    var an = $('tab').classList.toggle('alle');
+    this.setAttribute('aria-pressed', String(an));
+    this.textContent = an ? 'Nur wichtige Jahre zeigen' : 'Alle Jahre zeigen';
+  });
+
+  $('form').addEventListener('input', rechne);
+  ['kez', 'foe', 'art'].forEach(function (id) { $(id).addEventListener('change', rechne); });
+  $('form').addEventListener('change', rechne);
+  var tRes = 0;
+  window.addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(function () { if (stand) zeichne(); }, 120); });
+
+  rechne();
+  window.__rechner = { stand: function () { return stand; }, extras: function () { return extras; }, renditen: function () { return renditen; } }; // nur zum Testen
+})();
+</script>
+</body>
+</html>
