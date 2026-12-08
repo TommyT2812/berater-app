@@ -206,7 +206,7 @@ async function registrieren(mail,pw,pw2){
  await frage({a:"registrieren",mail:m,s:salt,v:await pruefwert(pw,salt)});return m}
 const MUSIK=(()=>{ // Musik: echte Klavier-Aufnahmen (musik/*.mp3, frei lizenziert) + Stille Nacht als Spieluhr im Browser:
  // Klavier: echte Aufnahmen, frei lizenziert (Nachweis auf der Startseite). Weihnacht: Gruber „Stille Nacht“ (1818).
- let ctx=null,out=null,hall=null,modus=null,timer=null,naechste=0,schritt=0;
+ let ctx=null,out=null,hall=null,bus=null,modus=null,timer=null,naechste=0,schritt=0;
  const hz=m=>440*2**((m-69)/12);
  function init(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
   // leichter Raumklang: kurzes Echo, gefiltert
@@ -221,16 +221,18 @@ const MUSIK=(()=>{ // Musik: echte Klavier-Aufnahmen (musik/*.mp3, frei lizenzie
  function spiele(){const f="musik/"+STUECKE[idx][0];if(!audio.src.endsWith(f))audio.src=f;audio.play().catch(()=>{});knopf()}
  const N={C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74,e:76,f:77};
  const SN="G3 A1 G2 E6 G3 A1 G2 E6 d4 d2 B6 c4 c2 G6 A4 A2 c3 B1 A2 G3 A1 G2 E6 A4 A2 c3 B1 A2 G3 A1 G2 E6 d4 d2 f3 d1 B2 c6 e6 c3 G1 E2 G3 F1 D2 C12 -12".split(" ");
- function spieluhr(m,t,dauer){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=hz(m);o.connect(g).connect(out);
+ function spieluhr(m,t,dauer){const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=hz(m);o.connect(g).connect(bus);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+Math.max(1.2,dauer*1.6));o.start(t);o.stop(t+dauer*1.6+1.3)}
  function nachtSchritt(t){const x=SN[schritt%SN.length];schritt++;const d=+x.slice(1)*.27;if(x[0]!=="-")spieluhr(N[x[0]]+12,t,d);return d}
  function planer(){while(naechste<ctx.currentTime+.3)naechste+=nachtSchritt(naechste)}
  const LAUT=.9,LEISE=.32;
- function start(m){m=m||wahl();if(m==="aus")return stop();init();ctx.resume();clearInterval(timer);modus=m;schritt=0;naechste=ctx.currentTime+.08;
+ // alte Spur sauber ausblenden, damit sich beim Wechseln nichts überlagert
+ function ausblenden(){clearInterval(timer);timer=null;if(audio)audio.pause();if(bus){const b=bus,t=ctx.currentTime;b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+.25);setTimeout(()=>b.disconnect(),400);bus=null}}
+ function start(m){m=m||wahl();if(m==="aus")return stop();init();if(modus===m&&ctx.state==="running")return knopf();ctx.resume();ausblenden();bus=ctx.createGain();bus.connect(out);modus=m;schritt=0;naechste=ctx.currentTime+.08;
   // erst ein paar Sekunden normal laut, dann leise im Hintergrund
   const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(LAUT,t);out.gain.setValueAtTime(LAUT,t+7);out.gain.linearRampToValueAtTime(LEISE,t+10);
   if(m==="klavier")klavierStart();else{timer=setInterval(planer,60);planer()}knopf()}
- function stop(){clearInterval(timer);if(audio)audio.pause();modus=null;if(ctx)ctx.suspend();knopf()}
+ function stop(){if(ctx)ausblenden();modus=null;setTimeout(()=>{if(!modus&&ctx)ctx.suspend()},350);knopf()}
  function leiser(an){if(!ctx||!modus)return;const t=ctx.currentTime;out.gain.cancelScheduledValues(t);out.gain.linearRampToValueAtTime(an?0:LEISE,t+.4)}
  const wahl=()=>{const w=LS.get("ba-musik3");return w||(new Date().getMonth()===11?"weihnacht":"klavier")};
  const SYM={klavier:"🎹",weihnacht:"🎄",aus:"🔇"};
