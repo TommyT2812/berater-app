@@ -254,7 +254,9 @@ function modus(reg,vergessen){REG=reg;$("#reg-felder").classList.toggle("hide",!
  $("#modus-t").textContent=reg?(vergessen?"Neues Passwort festlegen":"Zugang anlegen"):"Anmelden";$("#lb").textContent=reg?(vergessen?"Neues Passwort speichern":"Zugang anlegen"):"Anmelden";
  $("#pw").autocomplete=reg?"new-password":"current-password";$("#pw2").required=reg;$("#fehler").textContent="";$("#ok").classList.add("hide")}
 $("#zur-reg").onclick=e=>{e.preventDefault();modus(true,false)};$("#vergessen").onclick=e=>{e.preventDefault();modus(true,true)};$("#zur-anm").onclick=e=>{e.preventDefault();modus(false)};
-if(!SERVER){$("#zur-reg").textContent="Neu hier? Zugang bald selbst anlegbar – bis dahin bei Tommy melden";$("#zur-reg").onclick=e=>e.preventDefault();$("#vergessen").classList.add("hide");$("#trenn").classList.add("hide")}
+// Wunsch Tommy 09.12.2026: alle Zugänge gesperrt, nur Tommy (lokaler Zugang). Registrierung geschlossen.
+const ZU=true;
+if(ZU||!SERVER){$("#zur-reg").textContent=ZU?"Zugänge sind derzeit geschlossen":"Neu hier? Zugang bald selbst anlegbar – bis dahin bei Tommy melden";$("#zur-reg").onclick=e=>e.preventDefault();$("#vergessen").classList.add("hide");$("#trenn").classList.add("hide")}
 $("#lf").addEventListener("submit",async ev=>{
  ev.preventDefault();const b=$("#lb"),txt=b.textContent;b.disabled=true;b.textContent="Prüfe …";$("#fehler").textContent="";$("#ok").classList.add("hide");
  try{

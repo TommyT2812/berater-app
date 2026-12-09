@@ -1,8 +1,7 @@
 // Offline-Speicher der Berater-App. Die Version setzt tools/berater-app.py bei jedem Bauen neu.
-const V = 'b-20261208175816';
+const V = 'b-20261209135952';
 const DATEIEN = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inhalt.json', 'inhalt-team.json', 'zugaenge.json',
-  '22-gratis-tipps.pdf', 'spiel/rentenweg.html', 'spiel/rechner.html', 'spiel/fonts/fonts.css',
-  'spiel/fonts/Figtree-latin.woff2', 'spiel/fonts/Figtree-latin-ext.woff2', 'spiel/fonts/SourceSerif4-latin.woff2', 'spiel/fonts/SourceSerif4-latin-ext.woff2'];
+  '22-gratis-tipps.pdf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(DATEIEN))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim()));
