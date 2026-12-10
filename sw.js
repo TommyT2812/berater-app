@@ -1,5 +1,5 @@
 // Offline-Speicher der Berater-App. Die Version setzt tools/berater-app.py bei jedem Bauen neu.
-const V = 'b-20261209135952';
+const V = 'b-20261210211951';
 const DATEIEN = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'inhalt.json', 'inhalt-team.json', 'zugaenge.json',
   '22-gratis-tipps.pdf'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(DATEIEN))); self.skipWaiting(); });

@@ -301,7 +301,23 @@ function route(){
    else location.href=b.dataset.datei}catch(e){if(e.name!=="AbortError")location.href=b.dataset.datei}});
  document.querySelectorAll(".inhalt .vid button").forEach(btn=>btn.onclick=()=>spiele(btn.parentNode,btn.textContent.replace("▶ ","")));
  document.querySelectorAll(".inhalt button.art").forEach(btn=>btn.onclick=()=>artefakt(btn));
+ document.querySelectorAll(".inhalt button.pdf").forEach(btn=>btn.onclick=()=>pdfOeffnen(btn));
 }
+// Interne PDFs: verschlüsselt laden, im Handy-PDF-Betrachter öffnen (Teilen nur in der Vollversion)
+async function pdfOeffnen(btn){
+ const alt=btn.textContent,name=btn.dataset.name;btn.disabled=true;btn.textContent="Wird geladen …";
+ const fenster=btn.dataset.teilen?null:window.open("","_blank");
+ try{VK=VK||await crypto.subtle.importKey("raw",ub(D.vk),"AES-GCM",false,["decrypt"]);
+  const r=await fetch("p/"+btn.dataset.p+".bin");if(!r.ok)throw 0;const roh=new Uint8Array(await r.arrayBuffer());
+  const pdf=await crypto.subtle.decrypt({name:"AES-GCM",iv:roh.slice(0,12)},VK,roh.slice(12));
+  if(btn.dataset.teilen&&D.voll){const f=new File([pdf],name,{type:"application/pdf"});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name})}catch(e){}}
+   else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+  else{const url=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));
+   if(fenster)fenster.location.href=url;else location.href=url;setTimeout(()=>URL.revokeObjectURL(url),300000)}
+  melde("pdf",name)}
+ catch(e){if(fenster)fenster.close();alert(navigator.onLine?"PDF konnte nicht geöffnet werden.":"Beim ersten Öffnen brauchst du Internet.")}
+ finally{btn.disabled=false;btn.textContent=alt}}
 // Videos: verschlüsselt laden, nur in der App abspielen, Wasserzeichen mit Zugangsnummer
 let VK=null;
 async function spiele(box,titel){
