@@ -158,7 +158,21 @@ nav a{font-size:10px;white-space:nowrap;letter-spacing:-.2px}
 const $=s=>document.querySelector(s), enc=new TextEncoder(), dec=new TextDecoder();
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)), bu=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let D=null;
+let D=null,RK=null;
+// Rauswurf: passt der gespeicherte Schlüssel nicht mehr zum aktuellen Inhalt (neues Passwort/neue Schlüssel), alles löschen
+async function rauswurf(){try{MUSIK.stop()}catch(e){}
+ ["ba-k","ba-nr","ba-t","ba-m"].forEach(k=>{LS.del(k);try{sessionStorage.removeItem(k)}catch(e){}});D=null;RK=null;
+ try{for(const c of await caches.keys())await caches.delete(c)}catch(e){}
+ location.hash="";location.reload()}
+async function pruefe(){if(!RK||!navigator.onLine)return;let ok=false,netz=false;
+ const k=await crypto.subtle.importKey("raw",RK,"AES-GCM",false,["decrypt"]);
+ for(const f of ["inhalt.json","inhalt-team.json"]){let inh;
+  try{const r=await fetch(f+"?p="+Date.now(),{cache:"no-store"});if(!r.ok)continue;inh=await r.json();netz=true}catch(e){continue}
+  try{await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(inh.iv)},k,ub(inh.d));ok=true;break}catch(e){}}
+ if(netz&&!ok)rauswurf()}
+setInterval(pruefe,5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pruefe()});
+addEventListener("online",pruefe);
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 async function hole(url){const r=await fetch(url,{cache:"no-cache"});if(!r.ok)throw new Error("Laden fehlgeschlagen");return r.json()}
@@ -167,7 +181,7 @@ async function oeffne(rohKey){
  const k=await crypto.subtle.importKey("raw",rohKey,"AES-GCM",false,["decrypt"]);
  for(const f of ["inhalt.json","inhalt-team.json"]){ // Vollversion (Tommy) oder Team-Version (Kollegen)
   const inh=await hole(f);
-  try{return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(inh.iv)},k,ub(inh.d))))}catch(x){}
+  try{const d=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(inh.iv)},k,ub(inh.d))));RK=rohKey;return d}catch(x){}
  }
  throw new Error("Inhalt nicht lesbar – bitte neu anmelden.");
 }
@@ -368,7 +382,7 @@ addEventListener("hashchange",route);
 
 (async()=>{
  const k=LS.get("ba-k")||(()=>{try{return sessionStorage.getItem("ba-k")}catch(e){return null}})();
- if(k){try{start(await oeffne(ub(k)))}catch(x){LS.del("ba-k")}}
+ if(k){try{start(await oeffne(ub(k)))}catch(x){if(navigator.onLine)rauswurf();else LS.del("ba-k")}}
  sende();
 })();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
